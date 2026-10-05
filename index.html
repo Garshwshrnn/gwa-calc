@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>JWA calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div id="header">
+    <p>
+      GWA : 
+      <span id="gwa"></span>
+    </p>
+    <button id="optionsBtn" onclick="openAlert()">☰</button>
+  </div>
+  <div id="canvas"></div>
+  <div id="alertContainer">
+    <div id="alert">
+      <div id="options">
+        <button id="addSubj" onclick="createSubject()">Add Subject</button>
+        <button id="delSubj" onclick="deleteSelectedSubject()">
+        <div id="warning" style="display: none;"></div>
+          Delete Subject</button>
+        <button id="mUpSubj" onclick="moveSelectedSubj(true)">Move up</button>
+        <button id="mDownSubj" onclick="moveSelectedSubj(false)">Move down</button>
+        <button id="selectAttribute1Btn" onclick="selectAttribute1()">Select Att1</button>
+        <input type="number" id="inputField1" class="hidden" onblur="saveInputField1()" />
+        <button id="selectAttribute2Btn" onclick="selectAttribute2()">Select Att2</button>
+        <input type="number" id="inputField2" class="hidden" onblur="saveInputField2()" />
+        <button id="setAllColorsBtn" onclick="setAllColors()">Set all Colors</button>
+        <button id="resetDataBtn" onclick="resetData()">
+        <div id="resetWarning" style="display: none;"></div>
+          Reset Data</button>
+      </div>
+      <div id="table">
+      </div>
+    </div>
+  </div>
+</body>
+  
+<style id="headerStyle">
+  *{
+    font-family: "Quicksand", sans-serif;
+    -webkit-user-select: none; /* Safari */
+    -ms-user-select: none; /* IE 10 and IE 11 */
+     user-select: none; /* Standard syntax */
+  }
+  body, #header{
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+  }
+  #header{
+    height: 10vh;
+    
+    background-color: maroon;
+    color: white;
+    font-size: 24px;
+    
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  #header>p{
+    width: 60vw;
+  }
+  #header>*{
+    width: 9vw;
+    height: 11vw;
+    
+    color: white;
+    background-color: rgba(0,0,0,0);
+    border: 0;
+    font-size: 8vw;
+  }
+  #header>button:active{
+    color: gray;
+  }
+  .hidden{
+    display: none;
+  }
+</style>
+<style id="alertStyle">
+  #alertContainer{
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    
+    background-color: rgba(0,0,0,0.3);
+    
+    position: fixed;
+    top: 0vh;
+    left: 0vw;
+  }
+  #alert{
+    width: 80vw;
+    height: 80vh;
+    
+    background-color: white;
+    border-radius: 3vw;
+    
+    position: fixed;
+    top: 10vh;
+    left: 10vw;
+  }
+  #options{
+    width: 80vw;
+    height: 20vh;
+    
+    background-color: gray;
+    border-radius: 3vw 3vw 0 0;
+    
+    display: flex;
+    flex-flow: row wrap;
+    
+    overflow: hidden;
+  }
+  #options>*{
+    width: 20vw;
+    border-width: 1px;
+  }
+  #options>button:nth-child(1){
+    border-radius: 3vw 0 0 0;
+  }
+  #options>button:nth-child(4){
+    border-radius: 0 3vw 0 0;
+  }
+  #table{
+    width: 80vw;
+    height: 60vh;
+    padding: 0;
+    margin: 0;
+    background-color: lightgray;
+    border-radius: 0 0 3vw 3vw;
+    
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+  #table>div{
+    width: 120vw;
+    height: 12vw;
+    padding: 0;
+    margin: 0;
+    
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+    align-items: center;
+  }
+  #table>div>div{
+    width: 40vw;
+    height: inherit;
+    padding: 0;
+    margin: 0;
+    border-left: 1px solid black;
+    
+    display: flex;
+    align-items: center;
+  }
+  #table>div:nth-child(1){
+    position: sticky;
+    top: 0;
+  }
+  #table>div:nth-child(1)>div{
+    justify-content: center;
+    border-bottom: 1px solid black;
+  }
+  
+</style>
+<style id="canvasStyle">
+  #canvas{
+    height: 87.5vh;
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  #canvas>div{
+    width: 94vw;
+    height: 11.5vh;
+    background-color: navajowhite;
+    
+    border-radius: 13px;
+    border-bottom: 0vh solid black;
+    margin: 1vh 0 0 0;
+    
+    display: flex;
+    flex-direction: row;
+  }
+  .left, .right{
+    margin: 0;
+    height: 11.5vw;
+    
+    display: flex;
+    flex-direction: column;
+  }
+</style>
+<style id="leftStyle">
+  .left{
+    width: 52vw;
+    padding: 0;
+    
+  }
+  
+  .gradeDiv{
+    width: 55vw;
+    margin: 0 0 10px 8px;
+    
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .gradeDiv>button{
+    border-radius: 100px;
+    height: 6vh;
+    aspect-ratio: 1;
+    font-size: 24px;
+  }
+  .grade{
+    font-size: 24px;
+    width: 65px;
+    text-align: center;
+    
+    position: relative;
+    top: -16px;
+  }
+  
+  .nameTag{
+    width: 55vw;
+  
+    color: gray;
+    font-size: 14px;
+    margin: 5px 8px;
+  }
+  .name{
+    color: black;
+    font-size: 18px;
+  }
+</style>
+<style id="attributeStyles">
+  .right{
+    width: 42vw;
+    padding: 2vw;
+  }
+  .row{
+    width: 41vw;
+    height: 10.75vw
+    padding: 0;
+    
+    display: flex;
+    flex-direction: row;
+  }
+  .col{
+    width: 20.5vw;
+    height: 10.75vw;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    text-align: center;
+  }
+</style>
+
+<script id="headerScript">
+//!!!! HEADER FUNCTIONS 
+  //GWA CALC functions
+  function updateGWA(){
+    calculateGWA();
+    setGWAHTMLElement(gwa.toFixed(3));
+  }
+  function calculateGWA(){
+    gwa = 0;
+    
+    let sumUnits = 0;
+    allSubjects.forEach(function sumItemUnits(item) {
+      sumUnits += item.units;
+    }, sumUnits);
+    
+    allSubjects.forEach(function getGWA(subj) {
+      gwa += subj.grade*subj.units/sumUnits;
+    }, gwa);
+  }
+  function setGWAHTMLElement(g){
+    document.getElementById("gwa").innerHTML = g;
+  }
+  
+  //OPTIONS BUTTONS functions
+  let attribute1Index, attribute2Index; 
+
+  function selectAttribute1() { 
+    const selectButton1 = document.getElementById('selectAttribute1Btn'); 
+    const inputField1 = document.getElementById('inputField1'); 
+    // Hide button and show input 
+    selectButton1.classList.add('hidden'); 
+    inputField1.classList.remove('hidden'); 
+    inputField1.value = attribute1Index; // Set input value to saved integer 
+    inputField1.focus(); // Focus on the input 
+  } 
+  
+  function saveInputField1() { 
+    const inputField1 = document.getElementById('inputField1'); 
+    const selectButton1 = document.getElementById('selectAttribute1Btn'); 
+    // Save the input value as an integer 
+    attribute1Index = parseInt(inputField1.value, 10) || 0; // Default to 0 if input is invalid 
+    // Hide input and show button 
+    inputField1.classList.add('hidden'); 
+    selectButton1.classList.remove('hidden'); 
+  } 
+  
+  function selectAttribute2() { 
+    const selectButton2 = document.getElementById('selectAttribute2Btn'); 
+    const inputField2 = document.getElementById('inputField2'); 
+    // Hide button and show input 
+    selectButton2.classList.add('hidden'); 
+    inputField2.classList.remove('hidden'); 
+    inputField2.value = attribute2Index; // Set input value to saved integer 
+    inputField2.focus(); // Focus on the input 
+  } 
+  
+  function saveInputField2() { 
+    const inputField2 = document.getElementById('inputField2'); 
+    const selectButton2 = document.getElementById('selectAttribute2Btn'); 
+    // Save the input value as an integer 
+    attribute2Index = parseInt(inputField2.value, 10) || 0; // Default to 0 if input is invalid 
+    // Hide input and show button 
+    inputField2.classList.add('hidden'); 
+    selectButton2.classList.remove('hidden'); 
+  }
+</script>
+<script id="subjectClassScript">
+  const canvasElement = document.getElementById("canvas");
+  let gwa = 1.00;
+  let allSubjects = [];
+  let attributeLabels = ["Units","Grades","Color","prediction","Q1%","Q2%","Q3%","Q4%", "goal"];
+  const PRESETCOLORS = [
+    "white",
+    
+    "#c4dfe5",
+    "#cde9dc",
+    "#e9ecce",
+    "#ffe6bb",
+    "#fcdce1",
+  
+    "#f0d9ef",
+    "#EABDE6",
+    "#D69ADE",
+    "#c18cd4",
+    "#AA60C8",
+    
+    "#C17985",
+    "#7E60BF",
+    "orange",
+    "yellow",
+    "green",
+    
+    "blue",
+    "indigo",
+    "violet",
+    "#FFDCDA"
+  ];
+  
+  class Subject {
+    constructor(n, u, g, c, a1, a2) {
+      allSubjects.push(this);
+      
+      this.name = n;
+      this.units = u;
+      this.grade = g;
+      this.attributes = [];
+        this.attributes.push(c);
+        this.attributes.push(a1);
+        this.attributes.push(a2);
+      this.notes = [];
+      this.color = this.attributes[0];
+      
+      this.htmlElement = createSubjectElement(n);
+      let left = this.htmlElement.children[0];
+        this.nameHTML = left.children[0].getElementsByClassName("name")[0];
+        this.unitsHTML = left.children[0].getElementsByClassName("units")[0];
+        this.gradeHTML = left.children[1].getElementsByClassName("grade")[0];
+      this.setButtonFunctions();
+      let right = this.htmlElement.children[1];
+        this.att1LabelHTML = right.children[0].children[0];
+        this.att1HTML = right.children[0].children[1];
+        this.att2LabelHTML = right.children[1].children[0];
+        this.att2HTML = right.children[1].children[1];
+        this.setRightOnclickFunctions();
+      canvasElement.appendChild(this.htmlElement);
+      this.updateSubjectElementDetails();
+    }
+    //update functions
+    updateSubjectElementDetails(){
+      this.htmlElement.id = this.name;
+      this.nameHTML.innerHTML = this.name;
+      this.unitsHTML.innerHTML = this.units;
+      
+      this.gradeHTML.innerHTML = this.grade;
+      
+      if (attributeLabels[attribute1Index + 2] !== undefined) {
+        this.att1LabelHTML.innerHTML = attributeLabels[attribute1Index + 2];
+      } else {
+        this.att1LabelHTML.innerHTML = '';
+      }
+      
+      if (this.attributes[attribute1Index] !== undefined) {
+        this.att1HTML.innerHTML = this.attributes[attribute1Index];
+      } else {
+        this.att1HTML.innerHTML = '';
+      }
+      
+      if (attributeLabels[attribute2Index + 2] !== undefined) {
+        this.att2LabelHTML.innerHTML = attributeLabels[attribute2Index + 2];
+      } else {
+        this.att2LabelHTML.innerHTML = '';
+      }
+      
+      if (this.attributes[attribute2Index] !== undefined) {
+        this.att2HTML.innerHTML = this.attributes[attribute2Index];
+      } else {
+        this.att2HTML.innerHTML = '';
+      }
+      
+      this.updateSubjectElementColor();
+      
+      updateGWA();
+      saveAllSubjects();
+    }
+    updateSubjectElementColor() {
+      let color = "red"; 
+      let c = this.attributes[0]; 
+      
+      switch(c.toString()[0]) {
+        case "0":// Compare with previous grade
+          let highest = -1; // Use -1 to indicate no valid index found
+          for (let i = 2; i < 5; i++) {
+            if (this.attributes[i] !== undefined && this.attributes[i] !== "" && this.attributes[i+1] !== "" && this.attributes[i + 1] !== undefined) {
+              highest = i + 1; // Update highest index
+            }
+          }
+          
+          if (highest === -1) {
+            // If no valid highest index was found, convert grade to color (case "1")
+            color = convert5PtToColor(this.grade);
+          } else {
+            let past = this.attributes[highest - 1], late = this.attributes[highest];
+            if(convertPercTo5Pt(parseFloat(past)/100)==convertPercTo5Pt(parseFloat(late)/100)){
+              if(past>late){
+                color = "pink";
+              }
+              else if(past<late){
+                color = "#C6EBC5";
+              }
+              else{
+                color = "skyblue";
+              }
+            }
+            else{if(past>late){
+                color = "#FA7070";
+              }
+              else{
+                color = "#A1C398";
+              }
+            }
+          }
+          break;
+      
+        case "1":// Convert grade to color
+          color = convert5PtToColor(this.grade); 
+          break;
+          
+        case "a":// Use any grade color
+          if(c.length == 2) color = convert5PtToColor(convertIntTo5Pt(c[1]));
+          if(c.length >= 3) color = convert5PtToColor(convertIntTo5Pt(c[1]+c[2]));
+          break;
+      
+        default:
+          // Handle any other cases if necessary
+          break;
+      }
+      
+      this.htmlElement.style.backgroundColor = color; // Update the element's background color
+      }
+    //initializing functions
+    setButtonFunctions() {
+      let gradeDiv = this.htmlElement.children[0].children[1];
+  
+      // Set the onClick event for the first button
+      gradeDiv.children[0].onclick = () => {
+        if (this.grade !== 1) {
+          if (this.grade > 3) {
+              this.grade -= 1;
+          } else {
+              this.grade -= 0.25;
+          }
+          this.updateSubjectElementDetails();
+        }
+      };
+  
+      // Set the onClick event for the second button
+      gradeDiv.children[2].onclick = () => {
+        if (this.grade !== 5) {
+          if (this.grade < 2.8) {
+              this.grade += 0.25;
+          } else {
+              this.grade += 1;
+          }
+          this.updateSubjectElementDetails();
+        }
+      };
+    }
+    setRightOnclickFunctions(){
+      let right = this.htmlElement.children[1];
+      
+      right.onclick = () => {
+        setAlert(this);
+      };
+    }
+  }
+  function createSubjectElement(name){
+    let d = document.createElement("div");
+    d.id = name + "HTMLElement";
+    
+    let l = document.createElement("div");
+    l.classList.add('left');
+      let n = document.createElement("p");
+      let separate = "<span class='uLabel'> &nbsp • &nbsp </span>";
+      let u = "<span class='units'></span><span class='uLabel'> units</span>";
+      n.innerHTML = "<span class='name'>"+name+"</span>" + separate + u;
+      n.classList.add("nameTag");
+      l.appendChild(n);
+      
+      let gDiv = document.createElement("div");
+      gDiv.classList.add("gradeDiv");
+        let bMinus = document.createElement("button");
+        bMinus.innerHTML = "-";
+        gDiv.appendChild(bMinus);
+        
+        let g = document.createElement("p");
+        g.classList.add("grade");
+        g.innerHTML = "1.00";
+        gDiv.appendChild(g);
+        
+        let bPlus = document.createElement("button");
+        bPlus.innerHTML = "+";
+        gDiv.appendChild(bPlus);
+      l.appendChild(gDiv);
+    
+    let r = document.createElement("div");
+    r.classList.add('right');
+    for(i=0;i<2;i++){
+      let row = document.createElement("div");
+      row.classList.add("row");
+      row.id = "row"+i;
+      for(j=0;j<2;j++){
+        let col = document.createElement("div");
+        col.classList.add("col");
+        col.id = "col"+j;
+        col.innerHTML = "<center>r"+i+"c"+j+"</center>";
+        row.appendChild(col);
+      }
+      r.appendChild(row);
+    }
+    
+    d.appendChild(l);
+    d.appendChild(r);
+    
+    return d;
+  }
+  function recreateSubject(subj){
+    let l = new Subject(subj.name, subj.units, subj.grade, subj.attributes[0], subj.attributes[1], subj.attributes[2]);
+  }
+  //helper converters
+  function convert5PtToColor(five){
+    five = parseFloat(five);
+    let color = PRESETCOLORS;
+    let c;
+    if(five!=2.75){
+      if(five!=2.50){
+        if(five!=2.25){
+          if(five!=2.00){
+            if(five!=1.75){
+              if(five!=1.50){
+                if(five!=1.25){
+                  if(five!=1.00){
+                    if(five==0) c = color[0];
+                    else if(five>2.8) c = color[parseInt(five)+6];
+                  }else c = color[1];
+                }else c = color[2];
+              }else c = color[3];
+            }else c = color[4];
+          }else c = color[5];
+        }else c = color[6];
+      }else c = color[7];
+    }else c = color[8];
+    return c;
+  }
+  function convertPercTo5Pt(percent){
+    percent = parseFloat(percent);
+    let five;
+    if(percent>=0.40){
+      if(percent>=0.50){
+        if(percent>=0.55){
+          if(percent>=0.60){
+            if(percent>=0.66){
+              if(percent>=0.72){
+                if(percent>=0.78){
+                  if(percent>=0.84){
+                    if(percent>=0.90){
+                      if(percent>=0.96){
+                        five = 1.00;
+                      }else five = 1.25;
+                    }else five = 1.50;
+                  }else five = 1.75;
+                }else five = 2.00;
+              }else five = 2.25;
+            }else five = 2.50;
+          }else five = 2.75;
+        }else five = 3.00;
+      }else five = 4.00;
+    }else five = 5.00;
+    
+    return five;
+  }
+  function convertIntTo5Pt(inte){
+    inte = parseInt(inte);
+    let five;
+    if(inte == 0) five = 0;
+    else if(inte>8){
+      five = 2 + inte-8;
+    }
+    else{
+      five = 0.75 + inte*0.25;
+    }
+    return five;
+  }
+  
+  //ALL SUBJS functions
+  function updateAllSubjectsHTMLElements(){
+    //try{
+      allSubjects.forEach(item => item.updateSubjectElementDetails());
+    //}catch(e){}
+  }
+  function resetSubjectElements(){
+    //try{
+      allSubjects.forEach(item => canvasElement.appendChild(item.htmlElement));
+    //}catch(e){}
+  }
+  function recreateAllSubjects(as){
+    as.forEach(item => recreateSubject(item));
+  }
+  
+  //SAVE functions
+  function saveAllSubjects() {
+    localStorage.setItem('allSubjects', JSON.stringify(allSubjects));
+    localStorage.setItem('options', JSON.stringify([attribute1Index,attribute2Index,colorIndex]));
+    localStorage.setItem('attributeLabels', JSON.stringify(attributeLabels));
+  }
+  
+  function retrieveAllSubjects() {
+    const c = JSON.parse(localStorage.getItem('options'));
+    if(c==null||c[0]==null){
+      attribute1Index = 1;
+      attribute2Index = 2;
+      colorIndex = 0;
+    }
+    else{
+      attribute1Index = c[0];
+      attribute2Index = c[1];
+      colorIndex = c[2];
+    }
+    const al = JSON.parse(localStorage.getItem('attributeLabels'));
+    if(al!=null&&al[0]!=null){
+      attributeLabels = al;
+    }
+    
+    const retrievedSubjects = JSON.parse(localStorage.getItem('allSubjects'));
+    //console.log(retrievedSubjects);
+    if(retrievedSubjects) recreateAllSubjects(retrievedSubjects);
+  
+    resetSubjectElements();
+    updateAllSubjectsHTMLElements();
+  }
+
+</script>
+<script id="alertScript">
+  const alertContainerElement = document.getElementById('alertContainer'),
+  alertElement = document.getElementById("alert"),
+  optionsElement = document.getElementById("options"),
+  tableElement = document.getElementById("table");
+  const editSubjectBtns = [
+    document.getElementById('delSubj'),
+    document.getElementById('mUpSubj'),
+    document.getElementById('mDownSubj'),
+    ];
+  
+  var selectedSubj;
+  
+  //onload
+  //???ALL TEMPORARTY START
+  const defaultColor = "0";
+  
+  function loadthis(){
+    retrieveAllSubjects();
+    
+    updateAllSubjectsHTMLElements();
+    
+    updateGWA();
+    
+    editSubjectBtns.forEach(helper_disableBtns);
+    closeAlert();
+  }
+  function loadthi(){
+    allSubjects = [];
+    saveAllSubjects();
+  }
+  //???ALL TEMPORARY END
+  window.onload = loadthis;
+  
+  //set onclicks
+  function setAlertOnclicks(){
+    alertContainerElement.onclick = attemptCloseAlert;
+  }
+  let createCounter=1, deleteWarningCount = 0, resetDataWarningCount = 0, colorIndex;
+  function createSubject() {
+    let d = new Date;
+    new Subject("new subject "+(d.getTime()), 1, 1, defaultColor, "","");
+  }
+  function deleteSelectedSubject() {
+    if (selectedSubj !== null) {
+      deleteWarningCount++;
+      const warningMessage = `Press ${deleteWarningCount}/5 to confirm `;
+  
+      // Update inner HTML and change color
+      const warningElement = document.getElementById('warning');
+      warningElement.innerHTML = warningMessage;
+      warningElement.style.color = `rgb(255, ${Math.min(255, deleteWarningCount * 50)}, 0)`; // Redder color
+      warningElement.style.display = 'block'; // Show the warning element
+  
+      if (deleteWarningCount >= 5) {
+        const index = allSubjects.indexOf(selectedSubj);
+        closeAlert();
+        
+        if (index > -1) {
+          allSubjects[index].htmlElement.remove();
+          allSubjects.splice(index, 1);
+          updateAllSubjectsHTMLElements();
+        } else {
+          console.log("Selected subject not found.");
+        }
+      }
+    } else {
+      console.log("No subject is currently selected.");
+    }
+  }
+    function helper_resetWarning(){
+      const warningElement = document.getElementById('warning');
+      deleteWarningCount = 0;
+      warningElement.innerHTML = ""; // Clear warning message
+      warningElement.style.display = 'none'; // Hide the warning element
+    }
+  function resetData() {
+    resetDataWarningCount++;
+    const warningMessage = `Press ${resetDataWarningCount}/5 to confirm `;
+
+    // Update inner HTML and change color
+    const warningElement = document.getElementById('resetWarning');
+    warningElement.innerHTML = warningMessage;
+    warningElement.style.color = `rgb(255, ${Math.min(255, resetDataWarningCount * 50)}, 0)`; // Redder color
+    warningElement.style.display = 'block'; // Show the warning element
+
+    if (resetDataWarningCount >= 5) {
+      localStorage.removeItem('allSubjects');
+      localStorage.removeItem('options');
+      localStorage.removeItem('attributeLabels');
+      allSubjects = [];
+      closeAlert();
+      canvasElement.innerHTML = "";
+      updateAllSubjectsHTMLElements();
+      resetSubjectElements();
+    }
+  }
+    function helper_resetDataWarning(){
+      const warningElement = document.getElementById('resetWarning');
+      resetDataWarningCount = 0;
+      warningElement.innerHTML = ""; // Clear warning message
+      warningElement.style.display = 'none'; // Hide the warning element
+    }
+  function moveSelectedSubj(movesUp) {
+    if (selectedSubj !== null) {
+      const index = allSubjects.indexOf(selectedSubj);
+      if (index > -1) {
+        if (movesUp && index > 0) {
+          // Move up
+          [allSubjects[index], allSubjects[index - 1]] = [allSubjects[index - 1], allSubjects[index]];
+        } else if (!movesUp && index < allSubjects.length - 1) {
+          // Move down
+          [allSubjects[index], allSubjects[index + 1]] = [allSubjects[index + 1], allSubjects[index]];
+        } else {
+          console.log("Cannot move the subject further in that direction.");
+        }
+        resetSubjectElements();
+      } else {
+        console.log("Selected subject not found.");
+      }
+    } else {
+      console.log("No subject is currently selected.");
+    }
+  }
+  function setAllColors(){
+    colorIndex++;
+    if(colorIndex>PRESETCOLORS.length+1) colorIndex = 0;
+    if(colorIndex==PRESETCOLORS.length){
+      allSubjects.forEach(item => {
+        item.attributes[0] = '0';
+      });
+    }
+    else if(colorIndex==PRESETCOLORS.length+1){
+      allSubjects.forEach(item => {
+        item.attributes[0] = '1';
+      });
+    }
+    else{
+      allSubjects.forEach(item => {
+        item.attributes[0] = 'a'+colorIndex;
+      });
+    }
+    updateAllSubjectsHTMLElements();
+    if(selectedSubj){
+      tableElement.innerHTML = "";
+      setTable();
+    }
+  }
+  setAlertOnclicks();
+  
+  //alert functions
+  function setAlert(subj){
+    selectedSubj = subj;
+    setTable();
+    openAlert();
+    editSubjectBtns.forEach(helper_enableBtns);
+  }
+  function setTable(){
+    addRow_name(["Subject", selectedSubj.name, "Notes"], 1);
+    addRow([attributeLabels[0], selectedSubj.units, selectedSubj.notes[0]]);
+    addRow([attributeLabels[1], selectedSubj.grade, selectedSubj.notes[1]]);
+    for(let i=0; i<attributeLabels.length; i++){
+      addRow([attributeLabels[i+2],selectedSubj.attributes[i],selectedSubj.notes[i+2]]);
+    }
+  }
+  function addRow_name(e, index) {
+    let r = document.createElement('div'); // Create a new row
+    for (let i = 0; i < 3; i++) {
+      let c = document.createElement('div'); // Create a new cell
+      let p = document.createElement('p'); // Create a new paragraph for text
+
+      if (e[i]) {
+        p.innerHTML = e[i]; // Set the paragraph text
+      }
+
+      c.appendChild(p); // Add paragraph to the cell
+      r.appendChild(c); // Add cell to the row
+
+      if (index === i) {
+        c.onclick = function() {
+          // Create a text area for editing
+          let textArea = document.createElement('textarea');
+          textArea.value = p.innerHTML; // Set the text area value to current text
+
+          // Replace paragraph with text area
+          c.replaceChild(textArea, p);
+          
+          // Focus on the text area for immediate editing
+          textArea.focus();
+
+          // When focus is lost, revert back to paragraph
+          textArea.onblur = function() {
+              p.innerHTML = textArea.value; // Update paragraph with new text
+              c.replaceChild(p, textArea); // Replace text area with paragraph
+          };
+        };
+      }
+    }
+    tableElement.appendChild(r); // Add the new row to the table
+  }
+  function addRow(e){
+    let r = document.createElement('div');
+    for(let i=0; i<3; i++){
+      let c = document.createElement('div');
+      let p = document.createElement('p');
+      if(e[i]) p.innerHTML = e[i];
+      c.appendChild(p);
+      r.appendChild(c);
+      
+      c.onclick = function() {
+        // Create a text area for editing
+        let textArea = document.createElement('textarea');
+        textArea.value = p.innerHTML; // Set the text area value to current text
+
+        // Replace paragraph with text area
+        c.replaceChild(textArea, p);
+        
+        // Focus on the text area for immediate editing
+        textArea.focus();
+
+        // When focus is lost, revert back to paragraph
+        textArea.onblur = function() {
+            p.innerHTML = textArea.value; // Update paragraph with new text
+            c.replaceChild(p, textArea); // Replace text area with paragraph
+        };
+      };
+    }
+    tableElement.appendChild(r);
+  }
+  function openAlert(){
+    alertContainerElement.style.display = "block";
+  }
+  function closeAlert(){
+    if(tableElement.children[0]){
+      saveTableContents();
+      selectedSubj = "";
+      editSubjectBtns.forEach(helper_disableBtns);
+    }
+    
+    helper_resetDataWarning();
+    helper_resetWarning();
+    
+    tableElement.innerHTML = "";
+    alertContainerElement.style.display = "none";
+    
+    updateGWA();
+    updateAllSubjectsHTMLElements();
+  }
+  function saveTableContents(){
+    selectedSubj.name = tableElement.children[0].children[1].children[0].innerHTML;
+    selectedSubj.units = parseFloat(tableElement.children[1].children[1].children[0].innerHTML);
+    selectedSubj.grade = parseFloat(tableElement.children[2].children[1].children[0].innerHTML);
+    
+    for(let j=0; j<attributeLabels.length; j++){
+      attributeLabels[j] = tableElement.children[j+1].children[0].children[0].innerHTML;
+      if(j>1){
+        selectedSubj.attributes[j-2] = tableElement.children[j+1].children[1].children[0].innerHTML;
+      }
+      selectedSubj.notes[j] = tableElement.children[j+1].children[2].children[0].innerHTML;
+    }
+  }
+  function attemptCloseAlert(event) {
+    if (alertElement && !alertElement.contains(event.target) && 
+    event.target.tagName!='P'
+    ){
+      closeAlert();
+    }
+    updateAllSubjectsHTMLElements();
+  }
+  function helper_enableBtns(item){
+    item.disabled = false;
+  }
+  function helper_disableBtns(item){
+    item.disabled = true;
+  }
+</script>
+</html>
