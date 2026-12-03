@@ -1,58 +1,419 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
   <title>JWA calculator</title>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+
+  <style id="headerStyle">
+    * {
+      font-family: "Quicksand", sans-serif;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    body, #header {
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+    }
+    #header {
+      height: 10vh;
+      background-color: maroon;
+      color: white;
+      font-size: 24px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    #header > p {
+      width: 60vw;
+      margin: 0;
+    }
+    #header > button {
+      width: 9vw;
+      height: 11vw;
+      color: white;
+      background-color: rgba(0, 0, 0, 0);
+      border: 0;
+      font-size: 8vw;
+      cursor: pointer;
+    }
+    #header > button:active {
+      color: gray;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+
+  <style id="alertStyle">
+    #alertContainer {
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      background-color: rgba(0, 0, 0, 0.3);
+      position: fixed;
+      top: 0vh;
+      left: 0vw;
+    }
+    #alert {
+      width: 80vw;
+      height: 80vh;
+      background-color: white;
+      border-radius: 3vw;
+      position: fixed;
+      top: 10vh;
+      left: 10vw;
+    }
+    #options {
+      width: 80vw;
+      height: 20vh;
+      background-color: gray;
+      border-radius: 3vw 3vw 0 0;
+      display: flex;
+      flex-flow: row wrap;
+      overflow: hidden;
+    }
+    #options > * {
+      width: 20vw;
+      border-width: 1px;
+      box-sizing: border-box;
+    }
+    #options > button:nth-child(1) {
+      border-radius: 3vw 0 0 0;
+    }
+    #options > button:nth-child(4) {
+      border-radius: 0 3vw 0 0;
+    }
+    #table {
+      width: 80vw;
+      height: 60vh;
+      padding: 0;
+      margin: 0;
+      background-color: lightgray;
+      border-radius: 0 0 3vw 3vw;
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+    #table > div {
+      width: 120vw;
+      height: 12vw;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-flow: row nowrap;
+      justify-content: center;
+      align-items: center;
+    }
+    #table > div > div {
+      width: 40vw;
+      height: inherit;
+      padding: 0 6px;
+      margin: 0;
+      border-left: 1px solid black;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+    }
+    #table > div > div textarea {
+      width: 100%;
+      height: 80%;
+      font-family: inherit;
+      font-size: inherit;
+      box-sizing: border-box;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    #table > div:nth-child(1) {
+      position: sticky;
+      top: 0;
+      background-color: #dcdcdc;
+      font-weight: 700;
+    }
+    #table > div:nth-child(1) > div {
+      justify-content: center;
+      border-bottom: 1px solid black;
+    }
+  </style>
+
+  <style id="canvasStyle">
+    #canvas {
+      height: 85vh;
+      width: 100vw;
+      margin: 0;
+      padding: 0 0 2vh 0;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    #canvas > div {
+      width: 94vw;
+      height: 11.5vh;
+      min-height: 76px;
+      padding: 0;
+      background-color: navajowhite;
+      border-radius: 13px;
+      margin: 1vh 0 0 0;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .left, .right {
+      margin: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+
+  <style id="leftStyle">
+    .left {
+      width: 50vw;
+      padding: 0;
+    }
+    .gradeDiv {
+      width: 50vw;
+      height: 6.5vh;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-evenly;
+      align-items: center;
+    }
+    .gradeDiv * {
+      width: 14vw;
+      height: 6.3vh;
+      padding: 0;
+      margin: 0;
+    }
+    .gradeDiv > button {
+      border-radius: 100px;
+      font-size: 3.14vh;
+      border: 1px solid rgba(0,0,0,0.2);
+      background: rgba(255,255,255,0.6);
+      cursor: pointer;
+    }
+    .grade {
+      height: auto;
+      font-size: 3.5vh;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nameTag {
+      width: 47vw;
+      height: 2.5vh;
+      color: gray;
+      font-size: 11.14px;
+      padding: 5px 8px;
+      margin: 0;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nameTag span {
+      display: inline-block;
+    }
+    .name {
+      color: black;
+      font-size: 2.5vh;
+      width: 60%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+
+  <style id="attributeStyles">
+    .right {
+      width: 38vw;
+      padding: 2vw;
+      box-sizing: border-box;
+      font-size: 2.4vh;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .row {
+      width: 100%;
+      height: 50%;
+      padding: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+    .col {
+      width: 50%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+
+  <style id="yearStyle">
+    #yearSelector {
+      width: 100vw;
+      height: 5vh;
+      min-height: 36px;
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      background: #5b1010;
+      scrollbar-width: thin;
+      box-sizing: border-box;
+    }
+    #yearSelector button {
+      flex: 0 0 auto;
+      min-width: 22vw;
+      height: 100%;
+      border: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: white;
+      font-family: "Quicksand", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #yearSelector button.active {
+      background: white;
+      color: maroon;
+      border-bottom: 4px solid #d6a34a;
+    }
+    #yearSelector button:active {
+      opacity: 0.7;
+    }
+    #yearSelector::-webkit-scrollbar {
+      height: 3px;
+    }
+    #yearSelector::-webkit-scrollbar-thumb {
+      background: #d6a34a;
+    }
+    #yearAlertContainer {
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+      background-color: rgba(0, 0, 0, 0.3);
+      position: fixed;
+      top: 0vh;
+      left: 0vw;
+    }
+    #yearAlert {
+      width: 85vw;
+      max-width: 500px;
+      max-height: 75vh;
+      overflow-y: auto;
+      position: fixed;
+      z-index: 11;
+      top: 12vh;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+    #yearAlert button {
+      padding: 8px 12px;
+      margin: 4px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      background: #f5eeee;
+      color: maroon;
+      font-family: "Quicksand", sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .year-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      margin-bottom: 6px;
+      background: #faf5f5;
+      border: 1px solid #e2d1d1;
+      border-radius: 8px;
+      text-align: left;
+    }
+    .year-item-info {
+      font-size: 14px;
+      color: #333;
+    }
+    .year-item-actions button {
+      padding: 4px 8px !important;
+      margin: 0 2px !important;
+      font-size: 12px;
+    }
+    #exportImportTextarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  </style>
 </head>
 
 <body onload="initApp()">
   <div id="yearSelector"></div>
   <div id="header">
     <p>
-      GWA : 
-      <span id="gwa"></span>
+      GWA : <span id="gwa">0.000</span>
     </p>
-    <button id="yearsBtn" onclick="openYearAlert()">𖤓</button>
-    <button id="optionsBtn" onclick="openAttributesAlert()">☰</button>
+    <button id="yearsBtn" onclick="openYearAlert()" title="Manage Years">𖤓</button>
+    <button id="optionsBtn" onclick="openAttributesAlert()" title="Options">☰</button>
   </div>
   <div id="canvas"></div>
+
   <div id="alertContainer" style="display: none;">
     <div id="alert">
       <div id="options">
         <button id="addSubj" onclick="createSubject()">Add Subject</button>
-        <button id="delSubj" onclick="deleteSelectedSubject()">
-        <div id="warning" style="display: none;"></div>
-          Delete Subject</button>
-        <button id="mUpSubj" onclick="moveSelectedSubj(true)">Move up</button>
-        <button id="mDownSubj" onclick="moveSelectedSubj(false)">Move down</button>
+        <button id="delSubj" onclick="deleteSelectedSubject()" disabled>
+          <div id="warning" style="display: none;"></div>
+          Delete Subject
+        </button>
+        <button id="mUpSubj" onclick="moveSelectedSubj(true)" disabled>Move up</button>
+        <button id="mDownSubj" onclick="moveSelectedSubj(false)" disabled>Move down</button>
         <button id="selectAttribute1Btn" onclick="selectAttribute1()">Select Att1</button>
         <input type="number" id="inputField1" class="hidden" onblur="saveInputField1()" />
         <button id="selectAttribute2Btn" onclick="selectAttribute2()">Select Att2</button>
         <input type="number" id="inputField2" class="hidden" onblur="saveInputField2()" />
         <button id="setAllColorsBtn" onclick="setAllColors()">Set all Colors</button>
         <button id="resetDataBtn" onclick="resetData()">
-        <div id="resetWarning" style="display: none;"></div>
-          Reset Data</button>
+          <div id="resetWarning" style="display: none;"></div>
+          Reset Data
+        </button>
       </div>
-      <div id="table">
-      </div>
+      <div id="table"></div>
     </div>
   </div>
 
   <div id="yearAlertContainer" style="display: none;">
     <div id="yearAlert">
-      <div id="overallGwaDisplay" style="font-weight: 600; margin-bottom: 10px; color: #5b1010;"></div>
+      <div id="overallGwaDisplay" style="font-weight: 700; font-size: 16px; margin-bottom: 12px; color: #5b1010;"></div>
       <div id="yearAlertContent"></div>
       <div style="margin-top: 15px;">
         <button onclick="addNewYear()">Add Year</button>
         <button onclick="openExportImport()">Export / Import</button>
         <button onclick="closeYearAlert()">Close</button>
       </div>
-      
-      <!-- Export / Import panel -->
+
       <div id="exportImportPanel" style="display: none; margin-top: 15px; border-top: 1px solid #ddd; padding-top: 10px; text-align: left;">
         <label style="font-size: 12px; font-weight: 600; color: #444;">Copy or Paste JSON Data:</label>
         <textarea id="exportImportTextarea" style="width: 100%; height: 80px; margin-top: 5px; font-family: monospace; font-size: 11px; box-sizing: border-box; resize: vertical;"></textarea>
@@ -62,1179 +423,831 @@
       </div>
     </div>
   </div>
-</body>
-  
-<style id="headerStyle">
-  *{
-    font-family: "Quicksand", sans-serif;
-    -webkit-user-select: none; /* Safari */
-    -ms-user-select: none; /* IE 10 and IE 11 */
-     user-select: none; /* Standard syntax */
-     touch-action: manipulation;
-  }
-  body, #header{
-    width: 100vw;
-    margin: 0;
-    padding: 0;
-  }
-  #header{
-    height: 10vh;
-    
-    background-color: maroon;
-    color: white;
-    font-size: 24px;
-    
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-  }
-  #header>p{
-    width: 60vw;
-  }
-  #header>*{
-    width: 9vw;
-    height: 11vw;
-    
-    color: white;
-    background-color: rgba(0,0,0,0);
-    border: 0;
-    font-size: 8vw;
-  }
-  #header>button:active{
-    color: gray;
-  }
-  .hidden{
-    display: none;
-  }
-</style>
-<style id="alertStyle">
-  #alertContainer{
-    width: 100vw;
-    height: 100vh;
-    z-index: 1;
-    
-    background-color: rgba(0,0,0,0.3);
-    
-    position: fixed;
-    top: 0vh;
-    left: 0vw;
-  }
-  #alert{
-    width: 80vw;
-    height: 80vh;
-    
-    background-color: white;
-    border-radius: 3vw;
-    
-    position: fixed;
-    top: 10vh;
-    left: 10vw;
-  }
-  #options{
-    width: 80vw;
-    height: 20vh;
-    
-    background-color: gray;
-    border-radius: 3vw 3vw 0 0;
-    
-    display: flex;
-    flex-flow: row wrap;
-    
-    overflow: hidden;
-  }
-  #options>*{
-    width: 20vw;
-    border-width: 1px;
-  }
-  #options>button:nth-child(1){
-    border-radius: 3vw 0 0 0;
-  }
-  #options>button:nth-child(4){
-    border-radius: 0 3vw 0 0;
-  }
-  #table{
-    width: 80vw;
-    height: 60vh;
-    padding: 0;
-    margin: 0;
-    background-color: lightgray;
-    border-radius: 0 0 3vw 3vw;
-    
-    overflow-x: auto;
-    overflow-y: auto;
-  }
-  #table>div{
-    width: 120vw;
-    height: 12vw;
-    padding: 0;
-    margin: 0;
-    
-    display: flex;
-    flex-flow: row nowrap;
-    justify-content: center;
-    align-items: center;
-  }
-  #table>div>div{
-    width: 40vw;
-    height: inherit;
-    padding: 0;
-    margin: 0;
-    border-left: 1px solid black;
-    
-    display: flex;
-    align-items: center;
-  }
-  #table>div:nth-child(1){
-    position: sticky;
-    top: 0;
-  }
-  #table>div:nth-child(1)>div{
-    justify-content: center;
-    border-bottom: 1px solid black;
-  }
-  
-</style>
-<style id="canvasStyle">
-  #canvas{
-    height: 82.5vh;
-    width: 100vw;
-    margin: 0;
-    padding: 0;
-    
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-  #canvas>div{
-    width: 94vw;
-    height: 11.5vh;
-    padding: 0;
-    background-color: navajowhite;
-    
-    border-radius: 13px;
-    border-bottom: 0vh solid black;
-    margin: 1vh 0 0 0;
-    
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-  }
-  .left, .right{
-    margin: 0;
-    height: 11.5vh;
-    
-    display: flex;
-    flex-direction: column;
-  }
-</style>
-<style id="leftStyle">
-  .left{
-    width: 50vw;
-    padding: 0;
-  }
-  
-  .gradeDiv{
-    width: 50vw;
-    height: 6.5vh;
-    
-    display: flex;
-    flex-direction: row;
-    justify-content: space-evenly;
-    align-items: center;
-  }
-  .gradeDiv *{
-    width: 14vw;
-    height: 6.3vh;
-    padding: 0;
-    margin: 0;
-  }
-  .gradeDiv>button{
-    border-radius: 100px;
-    font-size: 3.14vh;
-  }
-  .grade{
-    height: 9vw;
-    font-size: 3.5vh;
-    text-align: center;
-  }
-  
-  .nameTag{
-    width: 47vw;
-    height: 2.5vh;
-  
-    color: gray;
-    font-size: 11.14px;
-    padding: 5px 8px;
-    margin: 0;
 
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .nameTag span{
-    display: inline-block;
-  }
-  .name{
-    color: black;
-    font-size: 2.5vh;
+  <script id="headerScript">
+    let attribute1Index = 1, attribute2Index = 2;
+    let gwa = 0.000;
+    let allSubjects = [];
+    let colorIndex = 0;
+    let attributeLabels = ["Units", "Grades", "Color", "%", "target", "predict.", "Q1%", "Q2%", "Q3%", "Q4%"];
 
-    width: 60%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-</style>
-<style id="attributeStyles">
-  .right{
-    width: 38vw;
-    padding: 2vw;
-
-    font-size: 3vh;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .row{
-    width: 100%;
-    height: 5.7vh;
-    padding: 0;
-    
-    display: flex;
-    flex-direction: row;
-  }
-  .col{
-    width: 50%;
-    height: 5.7vw;
-    
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    
-    text-align: center;
-  }
-</style>
-
-<script id="headerScript">
-  let attribute1Index = 1, attribute2Index = 2; 
-  let gwa = 1.00;
-  let allSubjects = [];
-  let colorIndex = 0;
-  let attributeLabels = ["Units","Grades","Color","%","target","predict.","Q1%","Q2%","Q3%","Q4%"];
-
-  function updateGWA(){
-    calculateGWA();
-    setGWAHTMLElement(gwa.toFixed(3));
-  }
-  function calculateGWA(){
-    gwa = 0;
-    let sumUnits = 0;
-    allSubjects.forEach(function sumItemUnits(item) {
-      sumUnits += Number(item.units) || 0;
-    });
-    
-    if (sumUnits === 0) {
-      gwa = 0;
-      return;
+    function updateGWA() {
+      calculateGWA();
+      setGWAHTMLElement(gwa.toFixed(3));
     }
 
-    allSubjects.forEach(function getGWA(subj) {
-      gwa += (Number(subj.grade) || 0) * (Number(subj.units) || 0) / sumUnits;
-    });
-  }
-  function setGWAHTMLElement(g){
-    const el = document.getElementById("gwa");
-    if(el) el.innerHTML = g;
-  }
-  
-  function selectAttribute1() { 
-    const selectButton1 = document.getElementById('selectAttribute1Btn'); 
-    const inputField1 = document.getElementById('inputField1'); 
-    selectButton1.classList.add('hidden'); 
-    inputField1.classList.remove('hidden'); 
-    inputField1.value = attribute1Index; 
-    inputField1.focus(); 
-  } 
-  
-  function saveInputField1() { 
-    const inputField1 = document.getElementById('inputField1'); 
-    const selectButton1 = document.getElementById('selectAttribute1Btn'); 
-    attribute1Index = parseInt(inputField1.value, 10) || 0; 
-    inputField1.classList.add('hidden'); 
-    selectButton1.classList.remove('hidden'); 
-    updateAllSubjectsHTMLElements();
-  } 
-  
-  function selectAttribute2() { 
-    const selectButton2 = document.getElementById('selectAttribute2Btn'); 
-    const inputField2 = document.getElementById('inputField2'); 
-    selectButton2.classList.add('hidden'); 
-    inputField2.classList.remove('hidden'); 
-    inputField2.value = attribute2Index; 
-    inputField2.focus(); 
-  } 
-  
-  function saveInputField2() { 
-    const inputField2 = document.getElementById('inputField2'); 
-    const selectButton2 = document.getElementById('selectAttribute2Btn'); 
-    attribute2Index = parseInt(inputField2.value, 10) || 0; 
-    inputField2.classList.add('hidden'); 
-    selectButton2.classList.remove('hidden'); 
-    updateAllSubjectsHTMLElements();
-  }
-</script>
-<script id="subjectClassScript">
-  const canvasElement = document.getElementById("canvas");
-  const PRESETCOLORS = [
-    "white", "#c4dfe5", "#cde9dc", "#e9ecce", "#ffe6bb", "#fcdce1",
-    "#f0d9ef", "#EABDE6", "#D69ADE", "#c18cd4", "#AA60C8",
-    "#C17985", "#7E60BF", "orange", "yellow", "green",
-    "blue", "indigo", "violet", "#FFDCDA", "#f5b2b2",
-    "#F6CDD0", "#F6BDC0", "#F6ADB0", "#F69DA0",
-    "#F68DA0", "#F67DA0", "#F66DA0", "#F65D90", "#F65D80",
-    "#F65D70", "#F65D60"
-  ];
-  
-  class Subject {
-    constructor(n, u, g, c, a1, a2) {
-      allSubjects.push(this);
-      
-      this.name = n;
-      this.units = u;
-      this.grade = g;
-      this.attributes = [c, a1, a2];
-      this.notes = [];
-      this.color = this.attributes[0];
-      
-      this.htmlElement = createSubjectElement(n);
-      let left = this.htmlElement.children[0];
+    function calculateGWA() {
+      gwa = 0;
+      let sumUnits = 0;
+      allSubjects.forEach(item => {
+        sumUnits += Number(item.units) || 0;
+      });
+
+      if (sumUnits === 0) {
+        gwa = 0;
+        return;
+      }
+
+      allSubjects.forEach(subj => {
+        gwa += ((Number(subj.grade) || 0) * (Number(subj.units) || 0)) / sumUnits;
+      });
+    }
+
+    function setGWAHTMLElement(g) {
+      const el = document.getElementById("gwa");
+      if (el) el.innerHTML = g;
+    }
+
+    function selectAttribute1() {
+      const selectButton1 = document.getElementById('selectAttribute1Btn');
+      const inputField1 = document.getElementById('inputField1');
+      selectButton1.classList.add('hidden');
+      inputField1.classList.remove('hidden');
+      inputField1.value = attribute1Index;
+      inputField1.focus();
+    }
+
+    function saveInputField1() {
+      const inputField1 = document.getElementById('inputField1');
+      const selectButton1 = document.getElementById('selectAttribute1Btn');
+      const val = parseInt(inputField1.value, 10);
+      attribute1Index = isNaN(val) ? 0 : Math.max(0, val);
+      inputField1.classList.add('hidden');
+      selectButton1.classList.remove('hidden');
+      updateAllSubjectsHTMLElements();
+    }
+
+    function selectAttribute2() {
+      const selectButton2 = document.getElementById('selectAttribute2Btn');
+      const inputField2 = document.getElementById('inputField2');
+      selectButton2.classList.add('hidden');
+      inputField2.classList.remove('hidden');
+      inputField2.value = attribute2Index;
+      inputField2.focus();
+    }
+
+    function saveInputField2() {
+      const inputField2 = document.getElementById('inputField2');
+      const selectButton2 = document.getElementById('selectAttribute2Btn');
+      const val = parseInt(inputField2.value, 10);
+      attribute2Index = isNaN(val) ? 0 : Math.max(0, val);
+      inputField2.classList.add('hidden');
+      selectButton2.classList.remove('hidden');
+      updateAllSubjectsHTMLElements();
+    }
+  </script>
+
+  <script id="subjectClassScript">
+    const canvasElement = document.getElementById("canvas");
+    const PRESETCOLORS = [
+      "white", "#c4dfe5", "#cde9dc", "#e9ecce", "#ffe6bb", "#fcdce1",
+      "#f0d9ef", "#EABDE6", "#D69ADE", "#c18cd4", "#AA60C8",
+      "#C17985", "#7E60BF", "orange", "yellow", "green",
+      "blue", "indigo", "violet", "#FFDCDA", "#f5b2b2",
+      "#F6CDD0", "#F6BDC0", "#F6ADB0", "#F69DA0",
+      "#F68DA0", "#F67DA0", "#F66DA0", "#F65D90", "#F65D80",
+      "#F65D70", "#F65D60"
+    ];
+
+    class Subject {
+      constructor(n, u, g, attributesArray = ["0", "", ""], notesArray = []) {
+        allSubjects.push(this);
+
+        this.name = n;
+        this.units = u;
+        this.grade = g;
+        this.attributes = Array.isArray(attributesArray) ? [...attributesArray] : ["0", "", ""];
+        this.notes = Array.isArray(notesArray) ? [...notesArray] : [];
+        this.color = this.attributes[0];
+
+        this.htmlElement = createSubjectElement(n);
+        let left = this.htmlElement.children[0];
         this.nameHTML = left.children[0].getElementsByClassName("name")[0];
         this.unitsHTML = left.children[0].getElementsByClassName("units")[0];
         this.gradeHTML = left.children[1].getElementsByClassName("grade")[0];
-      this.setButtonFunctions();
-      let right = this.htmlElement.children[1];
+        this.setButtonFunctions();
+
+        let right = this.htmlElement.children[1];
         this.att1LabelHTML = right.children[0].children[0];
         this.att1HTML = right.children[0].children[1];
         this.att2LabelHTML = right.children[1].children[0];
         this.att2HTML = right.children[1].children[1];
         this.setRightOnclickFunctions();
-      canvasElement.appendChild(this.htmlElement);
-      this.updateSubjectElementDetails();
-    }
-    
-    updateSubjectElementDetails(){
-      this.htmlElement.id = this.name;
-      this.nameHTML.innerHTML = this.name;
-      this.unitsHTML.innerHTML = this.units;
-      this.gradeHTML.innerHTML = Number(this.grade).toFixed(2);
-      
-      if (attributeLabels[attribute1Index + 2] !== undefined) {
-        this.att1LabelHTML.innerHTML = attributeLabels[attribute1Index + 2];
-      } else {
-        this.att1LabelHTML.innerHTML = '';
-      }
-      
-      if (this.attributes[attribute1Index] !== undefined) {
-        this.att1HTML.innerHTML = this.attributes[attribute1Index];
-      } else {
-        this.att1HTML.innerHTML = '';
-      }
-      
-      if (attributeLabels[attribute2Index + 2] !== undefined) {
-        this.att2LabelHTML.innerHTML = attributeLabels[attribute2Index + 2];
-      } else {
-        this.att2LabelHTML.innerHTML = '';
-      }
-      
-      if (this.attributes[attribute2Index] !== undefined) {
-        this.att2HTML.innerHTML = this.attributes[attribute2Index];
-      } else {
-        this.att2HTML.innerHTML = '';
-      }
-      
-      this.updateSubjectElementColor();
-      updateGWA();
-      if (typeof saveCurrentYearState === "function") saveCurrentYearState();
-    }
 
-    updateSubjectElementColor() {
-      let color = "red"; 
-      let c = this.attributes[0] !== undefined ? this.attributes[0].toString() : "0"; 
-      
-      switch(c[0]) {
-        case "0":
-          let highest = -1;
-          for (let i = 2; i < 5; i++) {
-            if (this.attributes[i] !== undefined && this.attributes[i] !== "" && this.attributes[i+1] !== "" && this.attributes[i + 1] !== undefined) {
-              highest = i + 1;
+        canvasElement.appendChild(this.htmlElement);
+        this.updateSubjectElementDetails();
+      }
+
+      updateSubjectElementDetails() {
+        this.htmlElement.id = this.name;
+        this.nameHTML.innerHTML = this.name;
+        this.unitsHTML.innerHTML = this.units;
+        this.gradeHTML.innerHTML = Number(this.grade).toFixed(2);
+
+        this.att1LabelHTML.innerHTML = attributeLabels[attribute1Index + 2] !== undefined ? attributeLabels[attribute1Index + 2] : '';
+        this.att1HTML.innerHTML = this.attributes[attribute1Index] !== undefined ? this.attributes[attribute1Index] : '';
+
+        this.att2LabelHTML.innerHTML = attributeLabels[attribute2Index + 2] !== undefined ? attributeLabels[attribute2Index + 2] : '';
+        this.att2HTML.innerHTML = this.attributes[attribute2Index] !== undefined ? this.attributes[attribute2Index] : '';
+
+        this.updateSubjectElementColor();
+        updateGWA();
+        if (typeof saveCurrentYearState === "function") saveCurrentYearState();
+      }
+
+      updateSubjectElementColor() {
+        let color = "white";
+        let c = (this.attributes[0] !== undefined && this.attributes[0] !== "") ? this.attributes[0].toString() : "0";
+
+        switch (c[0]) {
+          case "0":
+            let highest = -1;
+            for (let i = 4; i < 7; i++) {
+              if (this.attributes[i] !== undefined && this.attributes[i] !== "" &&
+                  this.attributes[i + 1] !== undefined && this.attributes[i + 1] !== "") {
+                highest = i + 1;
+              }
             }
-          }
-          if (highest === -1) {
-            color = convert5PtToColor(this.grade);
-          } else {
-            let past = this.attributes[highest - 1], late = this.attributes[highest];
-            if(convertPercTo5Pt(parseFloat(past)/100) === convertPercTo5Pt(parseFloat(late)/100)){
-              color = past > late ? "pink" : (past < late ? "#C6EBC5" : "skyblue");
+            if (highest === -1) {
+              color = convert5PtToColor(this.grade);
             } else {
-              color = past > late ? "#FA7070" : "#A1C398";
+              let past = parseFloat(this.attributes[highest - 1]);
+              let late = parseFloat(this.attributes[highest]);
+              if (convertPercTo5Pt(past / 100) === convertPercTo5Pt(late / 100)) {
+                color = past > late ? "pink" : (past < late ? "#C6EBC5" : "skyblue");
+              } else {
+                color = past > late ? "#FA7070" : "#A1C398";
+              }
             }
-          }
-          break;
-      
-        case "1":
-          color = convert5PtToColor(this.grade, c[1]); 
-          break;
-          
-        case "a":
-          let idx = parseInt(c.substring(1), 10) || 0;
-          color = PRESETCOLORS[idx % PRESETCOLORS.length];
-          break;
+            break;
 
-        case "#":
-          color = c;
-          break;
-      
-        default:
-          color = "white";
-          break;
+          case "1":
+            color = convert5PtToColor(this.grade, c[1]);
+            break;
+
+          case "a":
+            let idx = parseInt(c.substring(1), 10) || 0;
+            color = PRESETCOLORS[idx % PRESETCOLORS.length];
+            break;
+
+          case "#":
+            color = c;
+            break;
+
+          default:
+            color = "white";
+            break;
+        }
+        this.htmlElement.style.backgroundColor = color;
       }
-      this.htmlElement.style.backgroundColor = color;
-    }
 
-    setButtonFunctions() {
-      let gradeDiv = this.htmlElement.children[0].children[1];
-  
-      gradeDiv.children[0].onclick = () => {
-        let g = parseFloat(this.grade);
-        if (g > 1.0) {
-          if (g > 3.0) {
-              g -= 1.0;
-          } else {
-              g -= 0.25;
+      setButtonFunctions() {
+        let gradeDiv = this.htmlElement.children[0].children[1];
+
+        gradeDiv.children[0].onclick = () => {
+          let g = parseFloat(this.grade);
+          if (g > 1.0) {
+            g = g > 3.0 ? g - 1.0 : g - 0.25;
+            this.grade = Math.max(1.0, g);
+            this.updateSubjectElementDetails();
           }
-          this.grade = Math.max(1.0, g);
-          this.updateSubjectElementDetails();
-        }
-      };
-  
-      gradeDiv.children[2].onclick = () => {
-        let g = parseFloat(this.grade);
-        if (g < 5.0) {
-          if (g < 2.75) {
-              g += 0.25;
-          } else {
-              g += 1.0;
+        };
+
+        gradeDiv.children[2].onclick = () => {
+          let g = parseFloat(this.grade);
+          if (g < 5.0) {
+            g = g < 2.75 ? g + 0.25 : g + 1.0;
+            this.grade = Math.min(5.0, g);
+            this.updateSubjectElementDetails();
           }
-          this.grade = Math.min(5.0, g);
-          this.updateSubjectElementDetails();
-        }
-      };
+        };
+      }
+
+      setRightOnclickFunctions() {
+        let right = this.htmlElement.children[1];
+        right.onclick = () => {
+          setAlert(this);
+        };
+      }
     }
 
-    setRightOnclickFunctions(){
-      let right = this.htmlElement.children[1];
-      right.onclick = () => {
-        setAlert(this);
-      };
-    }
-  }
+    function createSubjectElement(name) {
+      let d = document.createElement("div");
+      d.id = name + "HTMLElement";
 
-  function createSubjectElement(name){
-    let d = document.createElement("div");
-    d.id = name + "HTMLElement";
-    
-    let l = document.createElement("div");
-    l.classList.add('left');
+      let l = document.createElement("div");
+      l.classList.add('left');
       let n = document.createElement("p");
-      let separate = "<span class='uLabel'> &nbsp • &nbsp </span>";
+      let separate = "<span class='uLabel'> &nbsp;•&nbsp; </span>";
       let u = "<span class='units'></span><span class='uLabel'> units</span>";
-      n.innerHTML = "<span class='name'>"+name+"</span>" + separate + u;
+      n.innerHTML = "<span class='name'>" + name + "</span>" + separate + u;
       n.classList.add("nameTag");
       l.appendChild(n);
-      
+
       let gDiv = document.createElement("div");
       gDiv.classList.add("gradeDiv");
-        let bMinus = document.createElement("button");
-        bMinus.innerHTML = "-";
-        gDiv.appendChild(bMinus);
-        
-        let g = document.createElement("p");
-        g.classList.add("grade");
-        g.innerHTML = "1.00";
-        gDiv.appendChild(g);
-        
-        let bPlus = document.createElement("button");
-        bPlus.innerHTML = "+";
-        gDiv.appendChild(bPlus);
+      let bMinus = document.createElement("button");
+      bMinus.innerHTML = "-";
+      gDiv.appendChild(bMinus);
+
+      let g = document.createElement("p");
+      g.classList.add("grade");
+      g.innerHTML = "1.00";
+      gDiv.appendChild(g);
+
+      let bPlus = document.createElement("button");
+      bPlus.innerHTML = "+";
+      gDiv.appendChild(bPlus);
       l.appendChild(gDiv);
-    
-    let r = document.createElement("div");
-    r.classList.add('right');
-    for(let i=0; i<2; i++){
-      let row = document.createElement("div");
-      row.classList.add("row");
-      row.id = "row"+i;
-      for(let j=0; j<2; j++){
-        let col = document.createElement("div");
-        col.classList.add("col");
-        col.id = "col"+j;
-        col.innerHTML = "<center>r"+i+"c"+j+"</center>";
-        row.appendChild(col);
+
+      let r = document.createElement("div");
+      r.classList.add('right');
+      for (let i = 0; i < 2; i++) {
+        let row = document.createElement("div");
+        row.classList.add("row");
+        row.id = "row" + i;
+        for (let j = 0; j < 2; j++) {
+          let col = document.createElement("div");
+          col.classList.add("col");
+          col.id = "col" + j;
+          row.appendChild(col);
+        }
+        r.appendChild(row);
       }
-      r.appendChild(row);
+
+      d.appendChild(l);
+      d.appendChild(r);
+      return d;
     }
-    
-    d.appendChild(l);
-    d.appendChild(r);
-    return d;
-  }
 
-  function recreateSubject(subj){
-    new Subject(subj.name, subj.units, subj.grade, subj.attributes[0], subj.attributes[1], subj.attributes[2]);
-  }
-
-  function convert5PtToColor(five, secondChar){
-    five = parseFloat(five);
-    let color = PRESETCOLORS;
-    let sec = secondChar ? parseFloat(secondChar) : 0;
-    let offset = sec * 20;
-    
-    let idx = 0;
-    if(five <= 1.00) idx = 1;
-    else if(five <= 1.25) idx = 2;
-    else if(five <= 1.50) idx = 3;
-    else if(five <= 1.75) idx = 4;
-    else if(five <= 2.00) idx = 5;
-    else if(five <= 2.25) idx = 6;
-    else if(five <= 2.50) idx = 7;
-    else if(five <= 2.75) idx = 8;
-    else if(five == 0) idx = 0;
-    else idx = parseInt(five) + 6;
-
-    return color[(idx + offset) % color.length];
-  }
-
-  function convertPercTo5Pt(percent){
-    percent = parseFloat(percent);
-    if(percent >= 0.96) return 1.00;
-    if(percent >= 0.90) return 1.25;
-    if(percent >= 0.84) return 1.50;
-    if(percent >= 0.78) return 1.75;
-    if(percent >= 0.72) return 2.00;
-    if(percent >= 0.66) return 2.25;
-    if(percent >= 0.60) return 2.50;
-    if(percent >= 0.55) return 2.75;
-    if(percent >= 0.50) return 3.00;
-    if(percent >= 0.40) return 4.00;
-    return 5.00;
-  }
-
-  function updateAllSubjectsHTMLElements(){
-    allSubjects.forEach(item => item.updateSubjectElementDetails());
-  }
-
-  function resetSubjectElements(){
-    canvasElement.innerHTML = "";
-    allSubjects.forEach(item => canvasElement.appendChild(item.htmlElement));
-  }
-
-  function recreateAllSubjects(as){
-    allSubjects = [];
-    as.forEach(item => recreateSubject(item));
-  }
-</script>
-
-<script id="alertScript">
-  const alertContainerElement = document.getElementById('alertContainer'),
-  alertElement = document.getElementById("alert"),
-  optionsElement = document.getElementById("options"),
-  tableElement = document.getElementById("table");
-  
-  const editSubjectBtns = [
-    document.getElementById('delSubj'),
-    document.getElementById('mUpSubj'),
-    document.getElementById('mDownSubj'),
-  ];
-  
-  var selectedSubj = null;
-  let deleteWarningCount = 0, resetDataWarningCount = 0;
-
-  function setAlertOnclicks(){
-    if(alertContainerElement) alertContainerElement.onclick = attemptCloseAlert;
-    
-    const yearAlertContainer = document.getElementById('yearAlertContainer');
-    if(yearAlertContainer) {
-      yearAlertContainer.onclick = function(event) {
-        const yearAlert = document.getElementById('yearAlert');
-        if (yearAlert && !yearAlert.contains(event.target)) {
-          closeYearAlert();
-        }
-      };
+    function recreateSubject(subj) {
+      new Subject(subj.name, subj.units, subj.grade, subj.attributes || ["0", "", ""], subj.notes || []);
     }
-  }
 
-  function createSubject() {
-    let d = new Date;
-    new Subject("Subject " + (allSubjects.length + 1), 3, 1.00, "0", "", "");
-    resetSubjectElements();
-    updateAllSubjectsHTMLElements();
-  }
+    function convert5PtToColor(five, secondChar) {
+      five = parseFloat(five);
+      let color = PRESETCOLORS;
+      let sec = secondChar ? parseFloat(secondChar) : 0;
+      let offset = sec * 20;
 
-  function deleteSelectedSubject() {
-    if (selectedSubj !== null) {
-      deleteWarningCount++;
-      const warningMessage = `Press ${deleteWarningCount}/5 to confirm `;
-      const warningElement = document.getElementById('warning');
-      warningElement.innerHTML = warningMessage;
-      warningElement.style.color = `rgb(255, ${Math.min(255, deleteWarningCount * 50)}, 0)`;
-      warningElement.style.display = 'block';
-  
-      if (deleteWarningCount >= 5) {
-        const index = allSubjects.indexOf(selectedSubj);
-        closeAlert();
-        if (index > -1) {
-          allSubjects[index].htmlElement.remove();
-          allSubjects.splice(index, 1);
-          updateAllSubjectsHTMLElements();
-          resetSubjectElements();
-        }
+      let idx = 0;
+      if (five == 0) idx = 0;
+      else if (five <= 1.00) idx = 1;
+      else if (five <= 1.25) idx = 2;
+      else if (five <= 1.50) idx = 3;
+      else if (five <= 1.75) idx = 4;
+      else if (five <= 2.00) idx = 5;
+      else if (five <= 2.25) idx = 6;
+      else if (five <= 2.50) idx = 7;
+      else if (five <= 2.75) idx = 8;
+      else idx = Math.floor(five) + 6;
+
+      return color[(idx + offset) % color.length];
+    }
+
+    function convertPercTo5Pt(percent) {
+      percent = parseFloat(percent);
+      if (percent >= 0.96) return 1.00;
+      if (percent >= 0.90) return 1.25;
+      if (percent >= 0.84) return 1.50;
+      if (percent >= 0.78) return 1.75;
+      if (percent >= 0.72) return 2.00;
+      if (percent >= 0.66) return 2.25;
+      if (percent >= 0.60) return 2.50;
+      if (percent >= 0.55) return 2.75;
+      if (percent >= 0.50) return 3.00;
+      if (percent >= 0.40) return 4.00;
+      return 5.00;
+    }
+
+    function updateAllSubjectsHTMLElements() {
+      allSubjects.forEach(item => item.updateSubjectElementDetails());
+      if (allSubjects.length === 0) {
+        updateGWA();
+        if (typeof saveCurrentYearState === "function") saveCurrentYearState();
       }
     }
-  }
 
-  function helper_resetWarning(){
-    const warningElement = document.getElementById('warning');
-    deleteWarningCount = 0;
-    warningElement.innerHTML = "";
-    warningElement.style.display = 'none';
-  }
-
-  function resetData() {
-    resetDataWarningCount++;
-    const warningMessage = `Press ${resetDataWarningCount}/5 to confirm `;
-    const warningElement = document.getElementById('resetWarning');
-    warningElement.innerHTML = warningMessage;
-    warningElement.style.color = `rgb(255, ${Math.min(255, resetDataWarningCount * 50)}, 0)`;
-    warningElement.style.display = 'block';
-
-    if (resetDataWarningCount >= 5) {
-      allSubjects = [];
-      closeAlert();
+    function resetSubjectElements() {
       canvasElement.innerHTML = "";
-      if (typeof window.clearCurrentYearData === "function") window.clearCurrentYearData();
-      updateAllSubjectsHTMLElements();
-      resetSubjectElements();
+      allSubjects.forEach(item => canvasElement.appendChild(item.htmlElement));
     }
-  }
 
-  function helper_resetDataWarning(){
-    const warningElement = document.getElementById('resetWarning');
-    resetDataWarningCount = 0;
-    warningElement.innerHTML = "";
-    warningElement.style.display = 'none';
-  }
+    function recreateAllSubjects(as) {
+      allSubjects = [];
+      as.forEach(item => recreateSubject(item));
+    }
+  </script>
 
-  function moveSelectedSubj(movesUp) {
-    if (selectedSubj !== null) {
-      const index = allSubjects.indexOf(selectedSubj);
-      if (index > -1) {
-        if (movesUp && index > 0) {
-          [allSubjects[index], allSubjects[index - 1]] = [allSubjects[index - 1], allSubjects[index]];
-        } else if (!movesUp && index < allSubjects.length - 1) {
-          [allSubjects[index], allSubjects[index + 1]] = [allSubjects[index + 1], allSubjects[index]];
-        }
-        resetSubjectElements();
-        updateAllSubjectsHTMLElements();
+  <script id="alertScript">
+    const alertContainerElement = document.getElementById('alertContainer'),
+      alertElement = document.getElementById("alert"),
+      optionsElement = document.getElementById("options"),
+      tableElement = document.getElementById("table");
+
+    const editSubjectBtns = [
+      document.getElementById('delSubj'),
+      document.getElementById('mUpSubj'),
+      document.getElementById('mDownSubj'),
+    ];
+
+    var selectedSubj = null;
+    let deleteWarningCount = 0, resetDataWarningCount = 0;
+
+    function setAlertOnclicks() {
+      if (alertContainerElement) alertContainerElement.onclick = attemptCloseAlert;
+
+      const yearAlertContainer = document.getElementById('yearAlertContainer');
+      if (yearAlertContainer) {
+        yearAlertContainer.onclick = function (event) {
+          const yearAlert = document.getElementById('yearAlert');
+          if (yearAlert && !yearAlert.contains(event.target)) {
+            closeYearAlert();
+          }
+        };
       }
     }
-  }
 
-  function setAllColors(){
-    colorIndex = (colorIndex || 0) + 1;
-    if(colorIndex > PRESETCOLORS.length + 1) colorIndex = 0;
-    if(colorIndex === PRESETCOLORS.length){
-      allSubjects.forEach(item => { item.attributes[0] = '0'; });
-    } else if(colorIndex === PRESETCOLORS.length + 1){
-      allSubjects.forEach(item => { item.attributes[0] = '1'; });
-    } else {
-      allSubjects.forEach(item => { item.attributes[0] = 'a' + colorIndex; });
+    function createSubject() {
+      new Subject("Subject " + (allSubjects.length + 1), 3, 1.00, ["0", "", ""], []);
+      resetSubjectElements();
+      updateAllSubjectsHTMLElements();
     }
-    updateAllSubjectsHTMLElements();
-    if(selectedSubj){
+
+    function deleteSelectedSubject() {
+      if (selectedSubj !== null) {
+        deleteWarningCount++;
+        const warningMessage = `Press ${deleteWarningCount}/5 to confirm `;
+        const warningElement = document.getElementById('warning');
+        warningElement.innerHTML = warningMessage;
+        warningElement.style.color = `rgb(255, ${Math.min(255, deleteWarningCount * 50)}, 0)`;
+        warningElement.style.display = 'block';
+
+        if (deleteWarningCount >= 5) {
+          const index = allSubjects.indexOf(selectedSubj);
+          closeAlert();
+          if (index > -1) {
+            allSubjects[index].htmlElement.remove();
+            allSubjects.splice(index, 1);
+            updateAllSubjectsHTMLElements();
+            resetSubjectElements();
+          }
+        }
+      }
+    }
+
+    function helper_resetWarning() {
+      const warningElement = document.getElementById('warning');
+      deleteWarningCount = 0;
+      warningElement.innerHTML = "";
+      warningElement.style.display = 'none';
+    }
+
+    function resetData() {
+      resetDataWarningCount++;
+      const warningMessage = `Press ${resetDataWarningCount}/5 to confirm `;
+      const warningElement = document.getElementById('resetWarning');
+      warningElement.innerHTML = warningMessage;
+      warningElement.style.color = `rgb(255, ${Math.min(255, resetDataWarningCount * 50)}, 0)`;
+      warningElement.style.display = 'block';
+
+      if (resetDataWarningCount >= 5) {
+        allSubjects = [];
+        closeAlert();
+        canvasElement.innerHTML = "";
+        if (typeof window.clearCurrentYearData === "function") window.clearCurrentYearData();
+        updateAllSubjectsHTMLElements();
+        resetSubjectElements();
+      }
+    }
+
+    function helper_resetDataWarning() {
+      const warningElement = document.getElementById('resetWarning');
+      resetDataWarningCount = 0;
+      warningElement.innerHTML = "";
+      warningElement.style.display = 'none';
+    }
+
+    function moveSelectedSubj(movesUp) {
+      if (selectedSubj !== null) {
+        const index = allSubjects.indexOf(selectedSubj);
+        if (index > -1) {
+          if (movesUp && index > 0) {
+            [allSubjects[index], allSubjects[index - 1]] = [allSubjects[index - 1], allSubjects[index]];
+          } else if (!movesUp && index < allSubjects.length - 1) {
+            [allSubjects[index], allSubjects[index + 1]] = [allSubjects[index + 1], allSubjects[index]];
+          }
+          resetSubjectElements();
+          updateAllSubjectsHTMLElements();
+        }
+      }
+    }
+
+    function setAllColors() {
+      colorIndex = (colorIndex || 0) + 1;
+      if (colorIndex > PRESETCOLORS.length + 1) colorIndex = 0;
+      if (colorIndex === PRESETCOLORS.length) {
+        allSubjects.forEach(item => { item.attributes[0] = '0'; });
+      } else if (colorIndex === PRESETCOLORS.length + 1) {
+        allSubjects.forEach(item => { item.attributes[0] = '1'; });
+      } else {
+        allSubjects.forEach(item => { item.attributes[0] = 'a' + colorIndex; });
+      }
+      updateAllSubjectsHTMLElements();
+      if (selectedSubj) {
+        tableElement.innerHTML = "";
+        setTable();
+      }
+    }
+
+    setAlertOnclicks();
+
+    function setAlert(subj) {
+      selectedSubj = subj;
       tableElement.innerHTML = "";
       setTable();
+      openAttributesAlert();
+      editSubjectBtns.forEach(helper_enableBtns);
     }
-  }
-  
-  setAlertOnclicks();
-  
-  function setAlert(subj){
-    selectedSubj = subj;
-    tableElement.innerHTML = "";
-    setTable();
-    openAttributesAlert();
-    editSubjectBtns.forEach(helper_enableBtns);
-  }
 
-  function setTable(){
-    addRow_name(["Subject", selectedSubj.name, "Notes"], 1);
-    addRow([attributeLabels[0], selectedSubj.units, selectedSubj.notes[0] || ""]);
-    addRow([attributeLabels[1], selectedSubj.grade, selectedSubj.notes[1] || ""]);
-    for(let i=0; i<attributeLabels.length; i++){
-      addRow([attributeLabels[i+2], selectedSubj.attributes[i] || "", selectedSubj.notes[i+2] || ""]);
+    function setTable() {
+      addRow_name(["Subject", selectedSubj.name, "Notes"], 1);
+      addRow([attributeLabels[0], selectedSubj.units, selectedSubj.notes[0] || ""]);
+      addRow([attributeLabels[1], selectedSubj.grade, selectedSubj.notes[1] || ""]);
+      for (let i = 0; i < attributeLabels.length - 2; i++) {
+        addRow([attributeLabels[i + 2], selectedSubj.attributes[i] || "", selectedSubj.notes[i + 2] || ""]);
+      }
     }
-  }
 
-  function addRow_name(e, index) {
-    let r = document.createElement('div');
-    for (let i = 0; i < 3; i++) {
-      let c = document.createElement('div');
-      let p = document.createElement('p');
-      if (e[i]) p.innerHTML = e[i];
-      c.appendChild(p);
-      r.appendChild(c);
+    function addRow_name(e, index) {
+      let r = document.createElement('div');
+      for (let i = 0; i < 3; i++) {
+        let c = document.createElement('div');
+        let p = document.createElement('p');
+        if (e[i] !== undefined) p.innerText = e[i];
+        c.appendChild(p);
+        r.appendChild(c);
 
-      if (index === i) {
-        c.onclick = function() {
+        if (index === i) {
+          c.onclick = function () {
+            let textArea = document.createElement('textarea');
+            textArea.value = p.innerText;
+            c.replaceChild(textArea, p);
+            textArea.focus();
+            textArea.onblur = function () {
+              p.innerText = textArea.value;
+              c.replaceChild(p, textArea);
+            };
+          };
+        }
+      }
+      tableElement.appendChild(r);
+    }
+
+    function addRow(e) {
+      let r = document.createElement('div');
+      for (let i = 0; i < 3; i++) {
+        let c = document.createElement('div');
+        let p = document.createElement('p');
+        if (e[i] !== undefined) p.innerText = e[i];
+        c.appendChild(p);
+        r.appendChild(c);
+
+        c.onclick = function () {
           let textArea = document.createElement('textarea');
-          textArea.value = p.innerHTML;
+          textArea.value = p.innerText;
           c.replaceChild(textArea, p);
           textArea.focus();
-          textArea.onblur = function() {
-              p.innerHTML = textArea.value;
-              c.replaceChild(p, textArea);
+          textArea.onblur = function () {
+            p.innerText = textArea.value;
+            c.replaceChild(p, textArea);
           };
         };
       }
+      tableElement.appendChild(r);
     }
-    tableElement.appendChild(r);
-  }
 
-  function addRow(e){
-    let r = document.createElement('div');
-    for(let i=0; i<3; i++){
-      let c = document.createElement('div');
-      let p = document.createElement('p');
-      if(e[i]) p.innerHTML = e[i];
-      c.appendChild(p);
-      r.appendChild(c);
-      
-      c.onclick = function() {
-        let textArea = document.createElement('textarea');
-        textArea.value = p.innerHTML;
-        c.replaceChild(textArea, p);
-        textArea.focus();
-        textArea.onblur = function() {
-            p.innerHTML = textArea.value;
-            c.replaceChild(p, textArea);
-        };
-      };
+    function openAttributesAlert() {
+      if (alertContainerElement) alertContainerElement.style.display = "block";
     }
-    tableElement.appendChild(r);
-  }
 
-  function openAttributesAlert(){
-    if(alertContainerElement) alertContainerElement.style.display = "block";
-  }
+    function openYearAlert() {
+      const alertContainerEl = document.getElementById('yearAlertContainer');
+      const contentEl = document.getElementById('yearAlertContent');
+      const overallEl = document.getElementById('overallGwaDisplay');
+      const panel = document.getElementById('exportImportPanel');
 
-  function openYearAlert(){
-    const alertContainerEl = document.getElementById('yearAlertContainer');
-    const contentEl = document.getElementById('yearAlertContent');
-    const overallEl = document.getElementById('overallGwaDisplay');
-    const panel = document.getElementById('exportImportPanel');
-    
-    if(panel) panel.style.display = "none"; // Hide panel by default on open
+      if (panel) panel.style.display = "none";
 
-    if(alertContainerEl && contentEl) {
-      contentEl.innerHTML = "";
-      if (typeof window.renderYearManagerList === "function") {
-        window.renderYearManagerList(contentEl, overallEl);
+      if (alertContainerEl && contentEl) {
+        contentEl.innerHTML = "";
+        if (typeof window.renderYearManagerList === "function") {
+          window.renderYearManagerList(contentEl, overallEl);
+        }
+        alertContainerEl.style.display = "block";
       }
-      alertContainerEl.style.display = "block";
     }
-  }
 
-  function closeYearAlert(){
-    const alertContainerEl = document.getElementById('yearAlertContainer');
-    if(alertContainerEl) alertContainerEl.style.display = "none";
-  }
-
-  function closeAlert(){
-    if(tableElement.children.length > 0){
-      saveTableContents();
-      selectedSubj = null;
-      editSubjectBtns.forEach(helper_disableBtns);
+    function closeYearAlert() {
+      const alertContainerEl = document.getElementById('yearAlertContainer');
+      if (alertContainerEl) alertContainerEl.style.display = "none";
     }
-    helper_resetDataWarning();
-    helper_resetWarning();
-    tableElement.innerHTML = "";
-    if(alertContainerElement) alertContainerElement.style.display = "none";
-    updateGWA();
-    updateAllSubjectsHTMLElements();
-  }
 
-  function saveTableContents(){
-    if(!selectedSubj) return;
-    try {
-      selectedSubj.name = tableElement.children[0].children[1].children[0].innerHTML;
-      selectedSubj.units = parseFloat(tableElement.children[1].children[1].children[0].innerHTML) || 1;
-      selectedSubj.grade = parseFloat(tableElement.children[2].children[1].children[0].innerHTML) || 1.00;
-      
-      for(let j=0; j<attributeLabels.length; j++){
-        if(tableElement.children[j+1]) {
-          attributeLabels[j] = tableElement.children[j+1].children[0].children[0].innerHTML;
-          if(j > 1){
-            selectedSubj.attributes[j-2] = tableElement.children[j+1].children[1].children[0].innerHTML;
+    function closeAlert() {
+      if (tableElement.children.length > 0) {
+        saveTableContents();
+        selectedSubj = null;
+        editSubjectBtns.forEach(helper_disableBtns);
+      }
+      helper_resetDataWarning();
+      helper_resetWarning();
+      tableElement.innerHTML = "";
+      if (alertContainerElement) alertContainerElement.style.display = "none";
+      updateGWA();
+      updateAllSubjectsHTMLElements();
+    }
+
+    function saveTableContents() {
+      if (!selectedSubj) return;
+      try {
+        // Commit any active textarea edits before saving
+        const activeTextarea = tableElement.querySelector("textarea");
+        if (activeTextarea) activeTextarea.blur();
+
+        selectedSubj.name = tableElement.children[0].children[1].children[0].innerText.trim() || "Untitled";
+        const parsedUnits = parseFloat(tableElement.children[1].children[1].children[0].innerText);
+        selectedSubj.units = isNaN(parsedUnits) ? 0 : parsedUnits;
+
+        const parsedGrade = parseFloat(tableElement.children[2].children[1].children[0].innerText);
+        selectedSubj.grade = isNaN(parsedGrade) ? 1.00 : parsedGrade;
+
+        for (let j = 0; j < attributeLabels.length; j++) {
+          if (tableElement.children[j + 1]) {
+            attributeLabels[j] = tableElement.children[j + 1].children[0].children[0].innerText;
+            if (j > 1) {
+              selectedSubj.attributes[j - 2] = tableElement.children[j + 1].children[1].children[0].innerText;
+            }
+            selectedSubj.notes[j] = tableElement.children[j + 1].children[2].children[0].innerText;
           }
-          selectedSubj.notes[j] = tableElement.children[j+1].children[2].children[0].innerHTML;
         }
+      } catch (err) {
+        console.error(err);
       }
-    } catch(err) {
-      console.error(err);
     }
-  }
 
-  function attemptCloseAlert(event) {
-    if (alertElement && !alertElement.contains(event.target) && event.target.tagName !== 'P'){
-      closeAlert();
+    function attemptCloseAlert(event) {
+      if (alertElement && !alertElement.contains(event.target) && event.target.tagName !== 'P' && event.target.tagName !== 'TEXTAREA') {
+        closeAlert();
+      }
     }
-  }
 
-  function helper_enableBtns(item){ if(item) item.disabled = false; }
-  function helper_disableBtns(item){ if(item) item.disabled = true; }
-</script>
+    function helper_enableBtns(item) { if (item) item.disabled = false; }
+    function helper_disableBtns(item) { if (item) item.disabled = true; }
+  </script>
 
-<style id="yearStyle">
-#yearSelector {
-  width: 100vw;
-  height: 5vh;
-  min-height: 36px;
-  display: flex;
-  flex-direction: row;
-  overflow-x: auto;
-  overflow-y: hidden;
-  white-space: nowrap;
-  background: #5b1010;
-  scrollbar-width: thin;
-  box-sizing: border-box;
-}
+  <script id="yearScript">
+    const STORAGE_KEY = "jwa_calculator_years_v2";
+    const INDEX_KEY = "jwa_calculator_current_index";
+    let years = [];
+    let currentYearIndex = 0;
+    let saving = false;
 
-#yearSelector button {
-  flex: 0 0 auto;
-  min-width: 22vw;
-  height: 100%;
-  border: 0;
-  border-right: 1px solid rgba(255,255,255,.2);
-  background: transparent;
-  color: white;
-  font-family: "Quicksand", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-#yearSelector button.active {
-  background: white;
-  color: maroon;
-  border-bottom: 4px solid #d6a34a;
-}
-
-#yearSelector button:active {
-  opacity: .7;
-}
-
-#yearSelector::-webkit-scrollbar {
-  height: 3px;
-}
-
-#yearSelector::-webkit-scrollbar-thumb {
-  background: #d6a34a;
-}
-
-#yearAlertContainer {
-  width: 100vw;
-  height: 100vh;
-  z-index: 10;
-  background-color: rgba(0,0,0,0.3);
-  position: fixed;
-  top: 0vh;
-  left: 0vw;
-}
-
-#yearAlert {
-  width: 80vw;
-  max-height: 75vh;
-  overflow-y: auto;
-  position: fixed;
-  z-index: 11;
-  top: 12vh;
-  left: 10vw;
-  background: white;
-  border-radius: 15px;
-  padding: 15px;
-  box-sizing: border-box;
-  box-shadow: 0 4px 20px rgba(0,0,0,.3);
-  text-align: center;
-}
-
-#yearAlert button {
-  padding: 10px;
-  margin: 5px;
-  border-radius: 8px;
-  border: 1px solid #aaa;
-  background: #f5eeee;
-  color: maroon;
-  font-family: "Quicksand", sans-serif;
-}
-</style>
-
-<script id="yearScript">
-  const STORAGE_KEY = "jwa_calculator_years_v2";
-  const INDEX_KEY = "jwa_calculator_current_index";
-  let years = [];
-  let currentYearIndex = 0;
-  let saving = false;
-
-  function safeParse(value, fallback) {
-    try {
-      return value ? JSON.parse(value) : fallback;
-    } catch (e) {
-      return fallback;
+    function safeParse(value, fallback) {
+      try {
+        return value ? JSON.parse(value) : fallback;
+      } catch (e) {
+        return fallback;
+      }
     }
-  }
 
-  function createYear(index) {
-    return {
-      name: "Year " + (index + 1),
-      subjects: [],
-      settings: {
-        attribute1Index: 1,
-        attribute2Index: 2,
-        colorIndex: 0,
-        attributeLabels: [
-          "Units", "Grades", "Color", "%",
-          "target", "predict.", "Q1%",
-          "Q2%", "Q3%", "Q4%"
-        ]
+    function createYear(index) {
+      return {
+        name: "Year " + (index + 1),
+        subjects: [],
+        settings: {
+          attribute1Index: 1,
+          attribute2Index: 2,
+          colorIndex: 0,
+          attributeLabels: [
+            "Units", "Grades", "Color", "%",
+            "target", "predict.", "Q1%",
+            "Q2%", "Q3%", "Q4%"
+          ]
+        }
+      };
+    }
+
+    function saveCurrentYearState() {
+      if (saving || !years[currentYearIndex]) return;
+      years[currentYearIndex].subjects = allSubjects.map(s => ({
+        name: s.name,
+        units: s.units,
+        grade: s.grade,
+        attributes: s.attributes,
+        notes: s.notes
+      }));
+      years[currentYearIndex].settings = {
+        attribute1Index: attribute1Index,
+        attribute2Index: attribute2Index,
+        colorIndex: colorIndex,
+        attributeLabels: attributeLabels
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(years));
+        localStorage.setItem(INDEX_KEY, JSON.stringify(currentYearIndex));
+      } catch (e) {
+        console.error("Failed to save to localStorage:", e);
+      }
+    }
+
+    window.clearCurrentYearData = function () {
+      if (years[currentYearIndex]) {
+        years[currentYearIndex].subjects = [];
+        saveCurrentYearState();
       }
     };
-  }
 
-  function saveCurrentYearState() {
-    if (saving || !years[currentYearIndex]) return;
-    years[currentYearIndex].subjects = allSubjects.map(s => ({
-      name: s.name,
-      units: s.units,
-      grade: s.grade,
-      attributes: s.attributes,
-      notes: s.notes
-    }));
-    years[currentYearIndex].settings = {
-      attribute1Index: attribute1Index,
-      attribute2Index: attribute2Index,
-      colorIndex: colorIndex,
-      attributeLabels: attributeLabels
-    };
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(years));
-      localStorage.setItem(INDEX_KEY, JSON.stringify(currentYearIndex));
-    } catch(e) {}
-  }
-
-  function switchYear(index) {
-    saveCurrentYearState();
-    if (index < 0 || index >= years.length) return;
-    currentYearIndex = index;
-    localStorage.setItem(INDEX_KEY, JSON.stringify(currentYearIndex));
-    loadYearData(currentYearIndex);
-    renderYearSelector();
-  }
-
-  function loadYearData(index) {
-    let y = years[index];
-    if (!y) return;
-    attribute1Index = y.settings.attribute1Index;
-    attribute2Index = y.settings.attribute2Index;
-    colorIndex = y.settings.colorIndex;
-    attributeLabels = y.settings.attributeLabels || attributeLabels;
-
-    allSubjects = [];
-    canvasElement.innerHTML = "";
-    if (y.subjects && y.subjects.length > 0) {
-      recreateAllSubjects(y.subjects);
-    }
-    resetSubjectElements();
-    updateAllSubjectsHTMLElements();
-  }
-
-  function renderYearSelector() {
-    const selector = document.getElementById("yearSelector");
-    if (!selector) return;
-    selector.innerHTML = "";
-    years.forEach((y, idx) => {
-      let btn = document.createElement("button");
-      btn.innerHTML = y.name;
-      if (idx === currentYearIndex) btn.classList.add("active");
-      btn.onclick = () => switchYear(idx);
-      selector.appendChild(btn);
-    });
-  }
-
-  function addNewYear() {
-    years.push(createYear(years.length));
-    switchYear(years.length - 1);
-    closeYearAlert();
-  }
-
-  function openExportImport() {
-    saveCurrentYearState();
-    const panel = document.getElementById('exportImportPanel');
-    const textarea = document.getElementById('exportImportTextarea');
-    if(panel && textarea) {
-      panel.style.display = "block";
-      textarea.value = JSON.stringify(years, null, 2);
-      textarea.select();
-    }
-  }
-
-  function importDataJson() {
-    const textarea = document.getElementById('exportImportTextarea');
-    if(!textarea) return;
-    try {
-      const parsed = JSON.parse(textarea.value);
-      if(Array.isArray(parsed) && parsed.length > 0) {
-        years = parsed;
-        currentYearIndex = 0;
-        saveCurrentYearState();
-        loadYearData(currentYearIndex);
-        renderYearSelector();
-        closeYearAlert();
-        alert("Data imported successfully!");
-      } else {
-        alert("Invalid format: Root must be a non-empty array of years.");
-      }
-    } catch(err) {
-      alert("Failed to parse JSON: " + err.message);
-    }
-  }
-
-  window.renderYearManagerList = function(container, overallDisplayEl) {
-    saveCurrentYearState();
-    container.innerHTML = "";
-
-    let totalCumulativeUnits = 0;
-    let weightedSumGrades = 0;
-
-    years.forEach(y => {
-      if (y.subjects) {
-        y.subjects.forEach(s => {
-          let u = Number(s.units) || 0;
-          let g = Number(s.grade) || 0;
-          totalCumulativeUnits += u;
-          weightedSumGrades += g * u;
-        });
-      }
-    });
-
-    let overallGwa = totalCumulativeUnits > 0 ? (weightedSumGrades / totalCumulativeUnits) : 0;
-    if (overallDisplayEl) {
-      overallDisplayEl.innerHTML = `Overall GWA: ${overallGwa.toFixed(3)} (${totalCumulativeUnits} Total Units)`;
-    }
-
-    years.forEach((y, idx) => {
-      let row = document.createElement("div");
-      row.style.margin = "8px 0";
-      row.style.display = "flex";
-      row.style.justifyContent = "center";
-      row.style.alignItems = "center";
-      row.style.gap = "8px";
-      
-      let input = document.createElement("input");
-      input.type = "text";
-      input.value = y.name;
-      input.style.padding = "6px";
-      input.style.borderRadius = "5px";
-      input.style.border = "1px solid #ccc";
-      input.style.width = "40vw";
-      input.onchange = (e) => {
-        years[idx].name = e.target.value;
-        renderYearSelector();
-        saveCurrentYearState();
-      };
-
-      let yearUnits = 0;
-      if (y.subjects) {
-        y.subjects.forEach(s => {
-          yearUnits += Number(s.units) || 0;
-        });
-      }
-
-      let unitsLabel = document.createElement("span");
-      unitsLabel.innerHTML = `${yearUnits}u`;
-      unitsLabel.style.fontSize = "14px";
-      unitsLabel.style.color = "#555";
-      unitsLabel.style.minWidth = "35px";
-      unitsLabel.style.textAlign = "left";
-      
-      let delBtn = document.createElement("button");
-      delBtn.innerHTML = "Delete";
-      delBtn.style.backgroundColor = "#ffdddd";
-      delBtn.style.margin = "0";
-      delBtn.onclick = () => {
-        if(years.length <= 1) {
-          alert("Cannot delete the only year.");
-          return;
-        }
-        years.splice(idx, 1);
-        if(currentYearIndex >= years.length) currentYearIndex = years.length - 1;
-        switchYear(currentYearIndex);
-        openYearAlert();
-      };
-
-      row.appendChild(input);
-      row.appendChild(unitsLabel);
-      row.appendChild(delBtn);
-      container.appendChild(row);
-    });
-  };
-
-  window.clearCurrentYearData = function() {
-    if(years[currentYearIndex]) {
-      years[currentYearIndex].subjects = [];
+    function switchYear(index) {
       saveCurrentYearState();
+      if (index < 0 || index >= years.length) return;
+      currentYearIndex = index;
+      localStorage.setItem(INDEX_KEY, JSON.stringify(currentYearIndex));
+      loadYearData(currentYearIndex);
+      renderYearSelector();
     }
-  };
 
-  function initApp() {
-    let savedYears = safeParse(localStorage.getItem(STORAGE_KEY), null);
-    
-    if (!savedYears || !Array.isArray(savedYears) || savedYears.length === 0) {
-      let oldSubjs = safeParse(localStorage.getItem('allSubjects'), null);
-      let oldOpts = safeParse(localStorage.getItem('options'), null);
-      let oldLabels = safeParse(localStorage.getItem('attributeLabels'), null);
-      
-      let defaultY = createYear(0);
-      if(oldSubjs) defaultY.subjects = oldSubjs;
-      if(oldOpts) {
-        defaultY.settings.attribute1Index = oldOpts[0] ?? 1;
-        defaultY.settings.attribute2Index = oldOpts[1] ?? 2;
-        defaultY.settings.colorIndex = oldOpts[2] ?? 0;
+    function loadYearData(index) {
+      saving = true;
+      let y = years[index];
+      if (!y) {
+        saving = false;
+        return;
       }
-      if(oldLabels) defaultY.settings.attributeLabels = oldLabels;
-      
-      years = [defaultY];
-    } else {
-      years = savedYears;
+      attribute1Index = y.settings.attribute1Index ?? 1;
+      attribute2Index = y.settings.attribute2Index ?? 2;
+      colorIndex = y.settings.colorIndex ?? 0;
+      attributeLabels = y.settings.attributeLabels || [
+        "Units", "Grades", "Color", "%",
+        "target", "predict.", "Q1%",
+        "Q2%", "Q3%", "Q4%"
+      ];
+
+      allSubjects = [];
+      canvasElement.innerHTML = "";
+      if (y.subjects && y.subjects.length > 0) {
+        recreateAllSubjects(y.subjects);
+      }
+      resetSubjectElements();
+      saving = false;
+      updateAllSubjectsHTMLElements();
     }
 
-    let savedIndex = safeParse(localStorage.getItem(INDEX_KEY), 0);
-    currentYearIndex = (savedIndex >= 0 && savedIndex < years.length) ? savedIndex : 0;
+    function renderYearSelector() {
+      const selector = document.getElementById("yearSelector");
+      if (!selector) return;
+      selector.innerHTML = "";
+      years.forEach((y, idx) => {
+        let btn = document.createElement("button");
+        btn.innerText = y.name;
+        if (idx === currentYearIndex) btn.classList.add("active");
+        btn.onclick = () => switchYear(idx);
+        selector.appendChild(btn);
+      });
+    }
 
-    renderYearSelector();
-    loadYearData(currentYearIndex);
-    editSubjectBtns.forEach(helper_disableBtns);
-  }
-</script>
+    function addNewYear() {
+      years.push(createYear(years.length));
+      switchYear(years.length - 1);
+      closeYearAlert();
+    }
+
+    function openExportImport() {
+      saveCurrentYearState();
+      const panel = document.getElementById('exportImportPanel');
+      const textarea = document.getElementById('exportImportTextarea');
+      if (panel && textarea) {
+        panel.style.display = "block";
+        textarea.value = JSON.stringify(years, null, 2);
+        textarea.select();
+      }
+    }
+
+    function importDataJson() {
+      const textarea = document.getElementById('exportImportTextarea');
+      if (!textarea) return;
+      try {
+        const parsed = JSON.parse(textarea.value);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          years = parsed;
+          currentYearIndex = 0;
+          loadYearData(currentYearIndex);
+          renderYearSelector();
+          saveCurrentYearState();
+          closeYearAlert();
+          alert("Data imported successfully!");
+        } else {
+          alert("Invalid format: Root must be a non-empty array of years.");
+        }
+      } catch (err) {
+        alert("Failed to parse JSON: " + err.message);
+      }
+    }
+
+    window.renderYearManagerList = function (container, overallDisplayEl) {
+      saveCurrentYearState();
+      container.innerHTML = "";
+
+      let totalCumulativeUnits = 0;
+      let weightedSumGrades = 0;
+
+      years.forEach((y, idx) => {
+        let yearUnits = 0;
+        let yearWeightedSum = 0;
+
+        if (y.subjects) {
+          y.subjects.forEach(s => {
+            let u = Number(s.units) || 0;
+            let g = Number(s.grade) || 0;
+            yearUnits += u;
+            yearWeightedSum += g * u;
+            totalCumulativeUnits += u;
+            weightedSumGrades += g * u;
+          });
+        }
+
+        let yearGwa = yearUnits > 0 ? (yearWeightedSum / yearUnits).toFixed(3) : "0.000";
+
+        const row = document.createElement("div");
+        row.className = "year-item-row";
+
+        const info = document.createElement("div");
+        info.className = "year-item-info";
+        info.innerHTML = `<strong>${y.name}</strong><br><small>GWA: ${yearGwa} (${yearUnits} units)</small>`;
+
+        const actions = document.createElement("div");
+        actions.className = "year-item-actions";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.innerText = "Rename";
+        renameBtn.onclick = () => {
+          const newName = prompt("Enter new name for " + y.name + ":", y.name);
+          if (newName && newName.trim() !== "") {
+            y.name = newName.trim();
+            saveCurrentYearState();
+            renderYearSelector();
+            window.renderYearManagerList(container, overallDisplayEl);
+          }
+        };
+        actions.appendChild(renameBtn);
+
+        if (years.length > 1) {
+          const delBtn = document.createElement("button");
+          delBtn.innerText = "Delete";
+          delBtn.style.color = "#b00020";
+          delBtn.onclick = () => {
+            if (confirm(`Are you sure you want to delete "${y.name}"?`)) {
+              years.splice(idx, 1);
+              if (currentYearIndex >= years.length) {
+                currentYearIndex = years.length - 1;
+              }
+              loadYearData(currentYearIndex);
+              renderYearSelector();
+              saveCurrentYearState();
+              window.renderYearManagerList(container, overallDisplayEl);
+            }
+          };
+          actions.appendChild(delBtn);
+        }
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        container.appendChild(row);
+      });
+
+      const overallGwa = totalCumulativeUnits > 0
+        ? (weightedSumGrades / totalCumulativeUnits).toFixed(3)
+        : "0.000";
+
+      if (overallDisplayEl) {
+        overallDisplayEl.innerText = `Cumulative Overall GWA: ${overallGwa} (${totalCumulativeUnits} total units)`;
+      }
+    };
+
+    function initApp() {
+      const savedYears = safeParse(localStorage.getItem(STORAGE_KEY), null);
+      const savedIndex = safeParse(localStorage.getItem(INDEX_KEY), 0);
+
+      if (Array.isArray(savedYears) && savedYears.length > 0) {
+        years = savedYears;
+        currentYearIndex = (savedIndex >= 0 && savedIndex < years.length) ? savedIndex : 0;
+      } else {
+        years = [createYear(0)];
+        currentYearIndex = 0;
+      }
+
+      renderYearSelector();
+      loadYearData(currentYearIndex);
+    }
+  </script>
+</body>
 </html>
