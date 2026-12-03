@@ -175,6 +175,11 @@
       user-select: text;
       outline: none;
     }
+    #table > div > div input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
     #table > div:nth-child(1) {
       position: sticky;
       top: 0;
@@ -209,7 +214,6 @@
     #canvas > div {
       width: 94vw;
       max-width: 550px;
-      height: 90px;
       padding: 0;
       background-color: #ffecd0;
       border-radius: 14px;
@@ -219,8 +223,18 @@
       flex-direction: row;
       justify-content: space-between;
       flex-shrink: 0;
-      transition: transform 0.1s;
+      transition: all 0.15s ease;
     }
+    #canvas > div.size-3 {
+      height: 90px;
+    }
+    #canvas > div.size-2 {
+      height: 72px;
+    }
+    #canvas > div.size-1 {
+      height: 55px;
+    }
+
     .left, .right {
       margin: 0;
       height: 100%;
@@ -236,6 +250,12 @@
       padding: 8px 12px;
       justify-content: space-between;
     }
+    .size-1 .left {
+      width: 65vw;
+      max-width: 350px;
+      padding: 4px 10px;
+      justify-content: center;
+    }
     .gradeDiv {
       width: 100%;
       height: 42px;
@@ -243,6 +263,12 @@
       flex-direction: row;
       justify-content: space-between;
       align-items: center;
+    }
+    .size-2 .gradeDiv {
+      height: 32px;
+    }
+    .size-1 .gradeDiv {
+      height: 30px;
     }
     .gradeDiv > button {
       width: 36px;
@@ -258,6 +284,16 @@
       align-items: center;
       justify-content: center;
     }
+    .size-2 .gradeDiv > button {
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+    }
+    .size-1 .gradeDiv > button {
+      width: 26px;
+      height: 26px;
+      font-size: 13px;
+    }
     .gradeDiv > button:active {
       background: rgba(0,0,0,0.1);
     }
@@ -268,6 +304,12 @@
       text-align: center;
       margin: 0;
       color: #222;
+    }
+    .size-2 .grade {
+      font-size: 19px;
+    }
+    .size-1 .grade {
+      font-size: 17px;
     }
     .nameTag {
       width: 100%;
@@ -280,6 +322,9 @@
       justify-content: space-between;
       align-items: center;
     }
+    .size-1 .nameTag {
+      font-size: 10px;
+    }
     .nameTag span {
       display: inline-block;
     }
@@ -291,6 +336,12 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .size-2 .name {
+      font-size: 13px;
+    }
+    .size-1 .name {
+      font-size: 13px;
     }
   </style>
 
@@ -308,6 +359,17 @@
       gap: 4px;
       border-left: 1px dashed rgba(0,0,0,0.12);
     }
+    .size-2 .right {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .size-1 .right {
+      width: 35vw;
+      max-width: 180px;
+      padding: 8px 10px;
+      font-size: 12px;
+      justify-content: center;
+    }
     .row {
       width: 100%;
       height: 50%;
@@ -316,6 +378,12 @@
       flex-direction: row;
       justify-content: space-between;
       align-items: center;
+    }
+    .size-1 .row:first-child {
+      display: none !important;
+    }
+    .size-1 .row:last-child {
+      height: 100%;
     }
     .col {
       width: 50%;
@@ -533,6 +601,7 @@
         <button id="mDownSubj" onclick="moveSelectedSubj(false)" disabled>Move Down</button>
 
         <button id="setAllColorsBtn" onclick="setAllColors()">Colors</button>
+        <button id="sizeBtn" onclick="cycleSubjectSize()">Size: 3</button>
         <button id="resetDataBtn" onclick="resetData()">
           <div id="resetWarning" style="display: none;"></div>
           Reset
@@ -563,11 +632,13 @@
   </div>
 
   <script id="headerScript">
+    const GLOBAL_SIZE_KEY = "jwa_calculator_global_size";
     let attribute1Index = 1, attribute2Index = 2;
     let gwa = 0.000;
     let allSubjects = [];
     let colorIndex = 0;
-    let attributeLabels = ["Units", "Grades", "Color", "%", "target", "predict.", "Q1%", "Q2%", "Q3%", "Q4%"];
+    let subjectSize = parseInt(localStorage.getItem(GLOBAL_SIZE_KEY), 10) || 3;
+    let attributeLabels = ["Units", "Grades", "Color", "%", "target?", "predict.", "Q1%", "Q2%", "Q3%", "Q4%"];
 
     function updateGWA() {
       calculateGWA();
@@ -633,6 +704,18 @@
       selectButton2.classList.remove('hidden');
       updateAllSubjectsHTMLElements();
     }
+
+    function cycleSubjectSize() {
+      subjectSize = subjectSize > 1 ? subjectSize - 1 : 3;
+      localStorage.setItem(GLOBAL_SIZE_KEY, subjectSize);
+      const sizeBtn = document.getElementById('sizeBtn');
+      if (sizeBtn) sizeBtn.innerText = "Size: " + subjectSize;
+      
+      allSubjects.forEach(s => {
+        s.htmlElement.className = "size-" + subjectSize;
+      });
+      if (typeof saveCurrentYearState === "function") saveCurrentYearState();
+    }
   </script>
 
   <script id="subjectClassScript">
@@ -659,6 +742,8 @@
         this.color = this.attributes[0];
 
         this.htmlElement = createSubjectElement(n);
+        this.htmlElement.className = "size-" + subjectSize;
+
         let left = this.htmlElement.children[0];
         this.nameHTML = left.children[0].getElementsByClassName("name")[0];
         this.unitsHTML = left.children[0].getElementsByClassName("units")[0];
@@ -682,11 +767,23 @@
         this.unitsHTML.innerHTML = this.units;
         this.gradeHTML.innerHTML = Number(this.grade).toFixed(2);
 
-        this.att1LabelHTML.innerHTML = attributeLabels[attribute1Index + 2] !== undefined ? attributeLabels[attribute1Index + 2] : '';
-        this.att1HTML.innerHTML = this.attributes[attribute1Index] !== undefined ? this.attributes[attribute1Index] : '';
+        let label1 = attributeLabels[attribute1Index + 2];
+        this.att1LabelHTML.innerHTML = label1 !== undefined ? label1 : '';
+        let val1 = this.attributes[attribute1Index];
+        if (label1 && label1.includes("?")) {
+          this.att1HTML.innerHTML = (val1 === "true" || val1 === true) ? "Yes" : "No";
+        } else {
+          this.att1HTML.innerHTML = val1 !== undefined ? val1 : '';
+        }
 
-        this.att2LabelHTML.innerHTML = attributeLabels[attribute2Index + 2] !== undefined ? attributeLabels[attribute2Index + 2] : '';
-        this.att2HTML.innerHTML = this.attributes[attribute2Index] !== undefined ? this.attributes[attribute2Index] : '';
+        let label2 = attributeLabels[attribute2Index + 2];
+        this.att2LabelHTML.innerHTML = label2 !== undefined ? label2 : '';
+        let val2 = this.attributes[attribute2Index];
+        if (label2 && label2.includes("?")) {
+          this.att2HTML.innerHTML = (val2 === "true" || val2 === true) ? "Yes" : "No";
+        } else {
+          this.att2HTML.innerHTML = val2 !== undefined ? val2 : '';
+        }
 
         this.updateSubjectElementColor();
         updateGWA();
@@ -1056,23 +1153,37 @@
 
     function addRow(e) {
       let r = document.createElement('div');
+      let labelText = e[0] || "";
+      let isCheckbox = labelText.includes("?");
+
       for (let i = 0; i < 3; i++) {
         let c = document.createElement('div');
-        let p = document.createElement('p');
-        if (e[i] !== undefined) p.innerText = e[i];
-        c.appendChild(p);
-        r.appendChild(c);
+        
+        if (i === 1 && isCheckbox) {
+          let checkbox = document.createElement('input');
+          checkbox.type = "checkbox";
+          checkbox.checked = (e[1] === "true" || e[1] === true);
+          c.appendChild(checkbox);
+          r.appendChild(c);
+        } else {
+          let p = document.createElement('p');
+          if (e[i] !== undefined) p.innerText = e[i];
+          c.appendChild(p);
+          r.appendChild(c);
 
-        c.onclick = function () {
-          let textArea = document.createElement('textarea');
-          textArea.value = p.innerText;
-          c.replaceChild(textArea, p);
-          textArea.focus();
-          textArea.onblur = function () {
-            p.innerText = textArea.value;
-            c.replaceChild(p, textArea);
-          };
-        };
+          if (i !== 0) {
+            c.onclick = function () {
+              let textArea = document.createElement('textarea');
+              textArea.value = p.innerText;
+              c.replaceChild(textArea, p);
+              textArea.focus();
+              textArea.onblur = function () {
+                p.innerText = textArea.value;
+                c.replaceChild(p, textArea);
+              };
+            };
+          }
+        }
       }
       tableElement.appendChild(r);
     }
@@ -1134,12 +1245,22 @@
         selectedSubj.grade = isNaN(parsedGrade) ? 1.00 : parsedGrade;
 
         for (let j = 0; j < attributeLabels.length; j++) {
-          if (tableElement.children[j + 1]) {
-            attributeLabels[j] = tableElement.children[j + 1].children[0].children[0].innerText;
-            if (j > 1) {
-              selectedSubj.attributes[j - 2] = tableElement.children[j + 1].children[1].children[0].innerText;
+          let rowEl = tableElement.children[j + 1];
+          if (rowEl) {
+            attributeLabels[j] = rowEl.children[0].children[0].innerText;
+            
+            let valCell = rowEl.children[1];
+            let checkboxEl = valCell.querySelector("input[type='checkbox']");
+            if (checkboxEl) {
+              selectedSubj.attributes[j - 2] = checkboxEl.checked ? "true" : "false";
+            } else if (valCell.children[0]) {
+              selectedSubj.attributes[j - 2] = valCell.children[0].innerText;
             }
-            selectedSubj.notes[j] = tableElement.children[j + 1].children[2].children[0].innerText;
+
+            let noteCell = rowEl.children[2];
+            if (noteCell && noteCell.children[0]) {
+              selectedSubj.notes[j] = noteCell.children[0].innerText;
+            }
           }
         }
       } catch (err) {
@@ -1148,7 +1269,7 @@
     }
 
     function attemptCloseAlert(event) {
-      if (alertElement && !alertElement.contains(event.target) && event.target.tagName !== 'P' && event.target.tagName !== 'TEXTAREA') {
+      if (alertElement && !alertElement.contains(event.target) && event.target.tagName !== 'P' && event.target.tagName !== 'TEXTAREA' && event.target.tagName !== 'INPUT') {
         closeAlert();
       }
     }
@@ -1180,7 +1301,7 @@
           colorIndex: 0,
           attributeLabels: [
             "Units", "Grades", "Color", "%",
-            "target", "predict.", "Q1%",
+            "target?", "predict.", "Q1%",
             "Q2%", "Q3%", "Q4%"
           ]
         }
@@ -1236,9 +1357,13 @@
       attribute1Index = y.settings.attribute1Index ?? 1;
       attribute2Index = y.settings.attribute2Index ?? 2;
       colorIndex = y.settings.colorIndex ?? 0;
+      
+      const sizeBtn = document.getElementById('sizeBtn');
+      if (sizeBtn) sizeBtn.innerText = "Size: " + subjectSize;
+
       attributeLabels = y.settings.attributeLabels || [
         "Units", "Grades", "Color", "%",
-        "target", "predict.", "Q1%",
+        "target?", "predict.", "Q1%",
         "Q2%", "Q3%", "Q4%"
       ];
 
