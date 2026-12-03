@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>JWA calculator</title>
+  <title>JWA Calculator</title>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
 
   <style id="headerStyle">
@@ -14,36 +14,51 @@
       -ms-user-select: none;
       user-select: none;
       touch-action: manipulation;
+      box-sizing: border-box;
     }
     body, #header {
       width: 100vw;
       margin: 0;
       padding: 0;
+      background-color: #fcf8f8;
     }
     #header {
       height: 10vh;
-      background-color: maroon;
+      min-height: 54px;
+      background-color: #7a1c1c;
       color: white;
-      font-size: 24px;
+      font-size: 22px;
       display: flex;
-      justify-content: space-around;
+      justify-content: space-between;
       align-items: center;
+      padding: 0 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
     #header > p {
-      width: 60vw;
       margin: 0;
+      font-weight: 600;
+      letter-spacing: 0.5px;
     }
-    #header > button {
-      width: 9vw;
-      height: 11vw;
+    #header .header-btns {
+      display: flex;
+      gap: 8px;
+    }
+    #header button {
+      width: 42px;
+      height: 42px;
       color: white;
-      background-color: rgba(0, 0, 0, 0);
-      border: 0;
-      font-size: 8vw;
+      background-color: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      transition: background 0.2s;
     }
-    #header > button:active {
-      color: gray;
+    #header button:active {
+      background-color: rgba(255,255,255,0.25);
     }
     .hidden {
       display: none !important;
@@ -54,89 +69,126 @@
     #alertContainer {
       width: 100vw;
       height: 100vh;
-      z-index: 1;
-      background-color: rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      background-color: rgba(0, 0, 0, 0.4);
       position: fixed;
-      top: 0vh;
-      left: 0vw;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(2px);
     }
     #alert {
-      width: 80vw;
-      height: 80vh;
+      width: 90vw;
+      max-width: 600px;
+      height: 82vh;
       background-color: white;
-      border-radius: 3vw;
-      position: fixed;
-      top: 10vh;
-      left: 10vw;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
     }
     #options {
-      width: 80vw;
-      height: 20vh;
-      background-color: gray;
-      border-radius: 3vw 3vw 0 0;
+      width: 100%;
+      height: auto;
+      min-height: 120px;
+      background-color: #3f3f3f;
       display: flex;
       flex-flow: row wrap;
-      overflow: hidden;
+      padding: 6px;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
     }
-    #options > * {
-      width: 20vw;
-      border-width: 1px;
-      box-sizing: border-box;
+    #options > button, #options > input {
+      flex: 1 1 31%;
+      min-width: 85px;
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: #f0f0f0;
+      color: #333;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 4px;
+      transition: background 0.15s;
     }
-    #options > button:nth-child(1) {
-      border-radius: 3vw 0 0 0;
+    #options > button:hover:not(:disabled) {
+      background: #e2e2e2;
     }
-    #options > button:nth-child(4) {
-      border-radius: 0 3vw 0 0;
+    #options > button:active:not(:disabled) {
+      background: #d0d0d0;
+    }
+    #options > button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
     #table {
-      width: 80vw;
-      height: 60vh;
-      padding: 0;
-      margin: 0;
-      background-color: lightgray;
-      border-radius: 0 0 3vw 3vw;
+      width: 100%;
+      flex: 1;
+      background-color: #eaeaea;
       overflow-x: auto;
       overflow-y: auto;
     }
     #table > div {
-      width: 120vw;
-      height: 12vw;
-      padding: 0;
-      margin: 0;
+      width: 100%;
+      min-width: 450px;
+      height: 48px;
       display: flex;
       flex-flow: row nowrap;
-      justify-content: center;
-      align-items: center;
+      border-bottom: 1px solid #d0d0d0;
     }
     #table > div > div {
-      width: 40vw;
-      height: inherit;
-      padding: 0 6px;
-      margin: 0;
-      border-left: 1px solid black;
-      box-sizing: border-box;
+      flex: 1;
+      height: 100%;
+      padding: 0 10px;
+      border-left: 1px solid #d0d0d0;
       display: flex;
       align-items: center;
+      background: #fff;
+    }
+    #table > div > div:first-child {
+      border-left: none;
+    }
+    #table > div > div p {
+      margin: 0;
+      font-size: 13px;
+      color: #333;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     #table > div > div textarea {
       width: 100%;
-      height: 80%;
+      height: 75%;
       font-family: inherit;
-      font-size: inherit;
+      font-size: 13px;
+      padding: 4px;
+      border: 1px solid #7a1c1c;
+      border-radius: 4px;
       box-sizing: border-box;
       -webkit-user-select: text;
       user-select: text;
+      outline: none;
     }
     #table > div:nth-child(1) {
       position: sticky;
       top: 0;
-      background-color: #dcdcdc;
-      font-weight: 700;
+      background-color: #d6d6d6;
+      
+      z-index: 2;
     }
     #table > div:nth-child(1) > div {
+      background-color: #d6d6d6;
       justify-content: center;
-      border-bottom: 1px solid black;
+    }
+    #table > div:nth-child(1) > div p {
+      text-align: center;
+      
     }
   </style>
 
@@ -145,26 +197,29 @@
       height: 85vh;
       width: 100vw;
       margin: 0;
-      padding: 0 0 2vh 0;
+      padding: 12px 0;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow-x: hidden;
       overflow-y: auto;
+      gap: 10px;
     }
     #canvas > div {
       width: 94vw;
-      height: 11.5vh;
-      min-height: 76px;
+      max-width: 550px;
+      height: 90px;
       padding: 0;
-      background-color: navajowhite;
-      border-radius: 13px;
-      margin: 1vh 0 0 0;
+      background-color: #ffecd0;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
       display: flex;
       flex-direction: row;
       justify-content: space-between;
       flex-shrink: 0;
+      transition: transform 0.1s;
     }
     .left, .right {
       margin: 0;
@@ -176,44 +231,49 @@
 
   <style id="leftStyle">
     .left {
-      width: 50vw;
-      padding: 0;
+      width: 52vw;
+      max-width: 280px;
+      padding: 8px 12px;
+      justify-content: space-between;
     }
     .gradeDiv {
-      width: 50vw;
-      height: 6.5vh;
+      width: 100%;
+      height: 42px;
       display: flex;
       flex-direction: row;
-      justify-content: space-evenly;
+      justify-content: space-between;
       align-items: center;
     }
-    .gradeDiv * {
-      width: 14vw;
-      height: 6.3vh;
-      padding: 0;
-      margin: 0;
-    }
     .gradeDiv > button {
-      border-radius: 100px;
-      font-size: 3.14vh;
-      border: 1px solid rgba(0,0,0,0.2);
-      background: rgba(255,255,255,0.6);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      
+      border: 1px solid rgba(0,0,0,0.15);
+      background: rgba(255,255,255,0.7);
+      color: #333;
       cursor: pointer;
-    }
-    .grade {
-      height: auto;
-      font-size: 3.5vh;
-      text-align: center;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .gradeDiv > button:active {
+      background: rgba(0,0,0,0.1);
+    }
+    .grade {
+      height: auto;
+      font-size: 24px;
+      
+      text-align: center;
+      margin: 0;
+      color: #222;
+    }
     .nameTag {
-      width: 47vw;
-      height: 2.5vh;
-      color: gray;
-      font-size: 11.14px;
-      padding: 5px 8px;
+      width: 100%;
+      color: #666;
+      font-size: 11px;
+      padding: 0;
       margin: 0;
       display: flex;
       flex-direction: row;
@@ -224,9 +284,10 @@
       display: inline-block;
     }
     .name {
-      color: black;
-      font-size: 2.5vh;
-      width: 60%;
+      color: #111;
+      font-size: 15px;
+      
+      width: 65%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -235,14 +296,17 @@
 
   <style id="attributeStyles">
     .right {
-      width: 38vw;
-      padding: 2vw;
+      width: 42vw;
+      max-width: 220px;
+      padding: 10px 12px;
       box-sizing: border-box;
-      font-size: 2.4vh;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 13px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      border-left: 1px dashed rgba(0,0,0,0.12);
     }
     .row {
       width: 100%;
@@ -250,17 +314,26 @@
       padding: 0;
       display: flex;
       flex-direction: row;
+      justify-content: space-between;
       align-items: center;
     }
     .col {
       width: 50%;
       height: 100%;
       display: flex;
-      justify-content: center;
       align-items: center;
-      text-align: center;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .col:nth-child(1) {
+      color: #555;
+      font-weight: 600;
+    }
+    .col:nth-child(2) {
+      justify-content: flex-end;
+      color: #222;
+      
     }
   </style>
 
@@ -268,7 +341,7 @@
     #yearSelector {
       width: 100vw;
       height: 5vh;
-      min-height: 36px;
+      min-height: 40px;
       display: flex;
       flex-direction: row;
       overflow-x: auto;
@@ -277,27 +350,30 @@
       background: #5b1010;
       scrollbar-width: thin;
       box-sizing: border-box;
+      box-shadow: inset 0 -3px 6px rgba(0,0,0,0.2);
     }
     #yearSelector button {
       flex: 0 0 auto;
-      min-width: 22vw;
+      min-width: 110px;
       height: 100%;
       border: 0;
-      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      border-right: 1px solid rgba(255,255,255,0.15);
       background: transparent;
       color: white;
       font-family: "Quicksand", sans-serif;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      padding: 0 12px;
+      transition: background 0.15s;
     }
     #yearSelector button.active {
       background: white;
-      color: maroon;
+      color: #5b1010;
       border-bottom: 4px solid #d6a34a;
     }
     #yearSelector button:active {
-      opacity: 0.7;
+      opacity: 0.8;
     }
     #yearSelector::-webkit-scrollbar {
       height: 3px;
@@ -308,105 +384,121 @@
     #yearAlertContainer {
       width: 100vw;
       height: 100vh;
-      z-index: 10;
-      background-color: rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      background-color: rgba(0, 0, 0, 0.4);
       position: fixed;
-      top: 0vh;
-      left: 0vw;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(2px);
     }
     #yearAlert {
-      width: 88vw;
-      max-width: 520px;
-      max-height: 78vh;
+      width: 90vw;
+      max-width: 500px;
+      max-height: 80vh;
       overflow-y: auto;
-      position: fixed;
-      z-index: 11;
-      top: 11vh;
-      left: 50%;
-      transform: translateX(-50%);
+      position: relative;
       background: white;
-      border-radius: 15px;
-      padding: 15px;
+      border-radius: 16px;
+      padding: 20px;
       box-sizing: border-box;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
       text-align: center;
     }
+    #yearAlert .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
     #yearAlert button {
-      padding: 8px 12px;
-      margin: 4px;
+      padding: 9px 16px;
       border-radius: 8px;
-      border: 1px solid #aaa;
-      background: #f5eeee;
-      color: maroon;
+      border: 1px solid #ccc;
+      background: #f8f8f8;
+      color: #5b1010;
       font-family: "Quicksand", sans-serif;
       font-weight: 600;
       cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+    #yearAlert button:hover {
+      background: #f0f0f0;
     }
     #yearAlert button:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
     .year-item-card {
-      padding: 10px;
-      margin-bottom: 8px;
-      background: #faf5f5;
-      border: 1px solid #e2d1d1;
-      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #faf6f6;
+      border: 1px solid #e5d2d2;
+      border-radius: 12px;
       text-align: left;
     }
     .year-item-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
     .year-item-info {
       font-size: 14px;
-      color: #333;
-      line-height: 1.35;
+      color: #222;
+      line-height: 1.4;
     }
     .year-item-info .cumulative-sub {
       display: block;
       font-size: 12px;
-      color: #6b2424;
+      color: #7a1c1c;
       font-weight: 600;
     }
     .year-item-actions {
       display: flex;
+      gap: 4px;
       flex-shrink: 0;
     }
     .year-item-actions button {
-      padding: 5px 9px !important;
-      margin: 0 2px !important;
+      padding: 5px 10px !important;
+      margin: 0 !important;
       font-size: 12px;
     }
     .year-edit-panel {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #d5bcbc;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #dcb5b5;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
     .year-edit-panel input[type="text"] {
-      flex: 1 1 130px;
-      padding: 6px 8px;
+      flex: 1;
+      padding: 7px 10px;
       border: 1px solid #bfa3a3;
-      border-radius: 6px;
+      border-radius: 8px;
       font-family: "Quicksand", sans-serif;
       font-size: 13px;
       -webkit-user-select: text;
       user-select: text;
+      outline: none;
     }
     .year-edit-panel button {
-      padding: 5px 8px !important;
+      padding: 6px 10px !important;
       margin: 0 !important;
       font-size: 12px;
     }
     #exportImportTextarea {
       -webkit-user-select: text;
       user-select: text;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
     }
   </style>
 </head>
@@ -417,8 +509,10 @@
     <p>
       GWA : <span id="gwa">0.000</span>
     </p>
-    <button id="yearsBtn" onclick="openYearAlert()" title="Manage Years">𖤓</button>
-    <button id="optionsBtn" onclick="openAttributesAlert()" title="Options">☰</button>
+    <div class="header-btns">
+      <button id="yearsBtn" onclick="openYearAlert()" title="Manage Years">𖤓</button>
+      <button id="optionsBtn" onclick="openAttributesAlert()" title="Options">☰</button>
+    </div>
   </div>
   <div id="canvas"></div>
 
@@ -428,18 +522,20 @@
         <button id="addSubj" onclick="createSubject()">Add Subject</button>
         <button id="delSubj" onclick="deleteSelectedSubject()" disabled>
           <div id="warning" style="display: none;"></div>
-          Delete Subject
+          Delete
         </button>
-        <button id="mUpSubj" onclick="moveSelectedSubj(true)" disabled>Move up</button>
-        <button id="mDownSubj" onclick="moveSelectedSubj(false)" disabled>Move down</button>
-        <button id="selectAttribute1Btn" onclick="selectAttribute1()">Select Att1</button>
+        <button id="mUpSubj" onclick="moveSelectedSubj(true)" disabled>Move Up</button>
+        
+        <button id="selectAttribute1Btn" onclick="selectAttribute1()">Att 1</button>
         <input type="number" id="inputField1" class="hidden" onblur="saveInputField1()" />
-        <button id="selectAttribute2Btn" onclick="selectAttribute2()">Select Att2</button>
+        <button id="selectAttribute2Btn" onclick="selectAttribute2()">Att 2</button>
         <input type="number" id="inputField2" class="hidden" onblur="saveInputField2()" />
-        <button id="setAllColorsBtn" onclick="setAllColors()">Set all Colors</button>
+        <button id="mDownSubj" onclick="moveSelectedSubj(false)" disabled>Move Down</button>
+
+        <button id="setAllColorsBtn" onclick="setAllColors()">Colors</button>
         <button id="resetDataBtn" onclick="resetData()">
           <div id="resetWarning" style="display: none;"></div>
-          Reset Data
+          Reset
         </button>
       </div>
       <div id="table"></div>
@@ -448,19 +544,19 @@
 
   <div id="yearAlertContainer" style="display: none;">
     <div id="yearAlert">
-      <div id="overallGwaDisplay" style="font-weight: 700; font-size: 16px; margin-bottom: 12px; color: #5b1010;"></div>
+      <div id="overallGwaDisplay" style=" font-size: 16px; margin-bottom: 12px; color: #7a1c1c;"></div>
       <div id="yearAlertContent"></div>
-      <div style="margin-top: 15px;">
+      <div class="modal-actions">
         <button onclick="addNewYear()">Add Year</button>
         <button onclick="openExportImport()">Export / Import</button>
         <button onclick="closeYearAlert()">Close</button>
       </div>
 
-      <div id="exportImportPanel" style="display: none; margin-top: 15px; border-top: 1px solid #ddd; padding-top: 10px; text-align: left;">
+      <div id="exportImportPanel" style="display: none; margin-top: 15px; border-top: 1px solid #ddd; padding-top: 12px; text-align: left;">
         <label style="font-size: 12px; font-weight: 600; color: #444;">Copy or Paste JSON Data:</label>
-        <textarea id="exportImportTextarea" style="width: 100%; height: 80px; margin-top: 5px; font-family: monospace; font-size: 11px; box-sizing: border-box; resize: vertical;"></textarea>
-        <div style="text-align: right; margin-top: 5px;">
-          <button onclick="importDataJson()" style="background: #d6a34a; color: white; border: none;">Import Data</button>
+        <textarea id="exportImportTextarea" style="width: 100%; height: 85px; margin-top: 5px; font-family: monospace; font-size: 11px; box-sizing: border-box; resize: vertical;"></textarea>
+        <div style="text-align: right; margin-top: 6px;">
+          <button onclick="importDataJson()" style="background: #d6a34a; color: white; border: none; padding: 6px 12px;">Import Data</button>
         </div>
       </div>
     </div>
@@ -787,11 +883,9 @@
       optionsElement = document.getElementById("options"),
       tableElement = document.getElementById("table");
 
-    const editSubjectBtns = [
-      document.getElementById('delSubj'),
-      document.getElementById('mUpSubj'),
-      document.getElementById('mDownSubj'),
-    ];
+    const delSubjBtn = document.getElementById('delSubj');
+    const mUpSubjBtn = document.getElementById('mUpSubj');
+    const mDownSubjBtn = document.getElementById('mDownSubj');
 
     var selectedSubj = null;
     let deleteWarningCount = 0, resetDataWarningCount = 0;
@@ -807,6 +901,19 @@
             closeYearAlert();
           }
         };
+      }
+    }
+
+    function updateSubjectButtonStates() {
+      if (!selectedSubj) {
+        delSubjBtn.disabled = true;
+        mUpSubjBtn.disabled = true;
+        mDownSubjBtn.disabled = true;
+      } else {
+        delSubjBtn.disabled = false;
+        const index = allSubjects.indexOf(selectedSubj);
+        mUpSubjBtn.disabled = (index <= 0);
+        mDownSubjBtn.disabled = (index === -1 || index >= allSubjects.length - 1);
       }
     }
 
@@ -881,6 +988,7 @@
           }
           resetSubjectElements();
           updateAllSubjectsHTMLElements();
+          updateSubjectButtonStates();
         }
       }
     }
@@ -909,7 +1017,7 @@
       tableElement.innerHTML = "";
       setTable();
       openAttributesAlert();
-      editSubjectBtns.forEach(helper_enableBtns);
+      updateSubjectButtonStates();
     }
 
     function setTable() {
@@ -970,7 +1078,8 @@
     }
 
     function openAttributesAlert() {
-      if (alertContainerElement) alertContainerElement.style.display = "block";
+      if (alertContainerElement) alertContainerElement.style.display = "flex";
+      updateSubjectButtonStates();
     }
 
     function openYearAlert() {
@@ -987,7 +1096,7 @@
         if (typeof window.renderYearManagerList === "function") {
           window.renderYearManagerList(contentEl, overallEl);
         }
-        alertContainerEl.style.display = "block";
+        alertContainerEl.style.display = "flex";
       }
     }
 
@@ -1001,7 +1110,7 @@
       if (tableElement.children.length > 0) {
         saveTableContents();
         selectedSubj = null;
-        editSubjectBtns.forEach(helper_disableBtns);
+        updateSubjectButtonStates();
       }
       helper_resetDataWarning();
       helper_resetWarning();
@@ -1043,9 +1152,6 @@
         closeAlert();
       }
     }
-
-    function helper_enableBtns(item) { if (item) item.disabled = false; }
-    function helper_disableBtns(item) { if (item) item.disabled = true; }
   </script>
 
   <script id="yearScript">
@@ -1291,7 +1397,6 @@
         topRow.appendChild(actions);
         card.appendChild(topRow);
 
-        // Expandable Edit Panel (Rename + Move Up/Down)
         if (window.editingYearIndex === idx) {
           const editPanel = document.createElement("div");
           editPanel.className = "year-edit-panel";
