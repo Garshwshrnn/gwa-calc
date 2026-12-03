@@ -11,7 +11,7 @@
 <body>
   <div id="header">
     <p>
-      GWAn : 
+      GWA : 
       <span id="gwa"></span>
     </p>
     <button id="optionsBtn" onclick="openAlert()">☰</button>
@@ -370,7 +370,7 @@
   const canvasElement = document.getElementById("canvas");
   let gwa = 1.00;
   let allSubjects = [];
-  let attributeLabels = ["Units","Grades","Color","prediction","Q1%","Q2%","Q3%","Q4%", "goal"];
+  let attributeLabels = ["Units","Grades","Color","%","target","predict.","Q1%","Q2%","Q3%","Q4%", ];
   const PRESETCOLORS = [
     "white",
     
@@ -395,7 +395,22 @@
     "blue",
     "indigo",
     "violet",
-    "#FFDCDA"
+    "#FFDCDA",
+    "#f5b2b2",
+
+    "#F6CDD0",
+    "#F6BDC0",
+    "#F6ADB0",
+    "#F69DA0",
+
+    "#F68DA0",
+    "#F67DA0",
+    "#F66DA0",
+    "#F65D90",
+    "#F65D80",
+
+    "#F65D70",
+    "#F65D60"
   ];
   
   class Subject {
@@ -479,7 +494,7 @@
           
           if (highest === -1) {
             // If no valid highest index was found, convert grade to color (case "1")
-            color = convert5PtToColor(this.grade);
+            color = convert5PtToColor(this.grade, undefined);
           } else {
             let past = this.attributes[highest - 1], late = this.attributes[highest];
             if(convertPercTo5Pt(parseFloat(past)/100)==convertPercTo5Pt(parseFloat(late)/100)){
@@ -504,7 +519,7 @@
           break;
       
         case "1":// Convert grade to color
-          color = convert5PtToColor(this.grade); 
+          color = convert5PtToColor(this.grade, c.toString()[1]); 
           break;
           
         case "a":// Use any grade color
@@ -631,6 +646,33 @@
         }else c = color[6];
       }else c = color[7];
     }else c = color[8];
+    return c;
+  }
+  function convert5PtToColor(five, secondChar){
+    if(!secondChar) convert5PtToColor(five);
+
+    five = parseFloat(five);
+    secondChar = parseFloat(secondChar);
+    let color = PRESETCOLORS;
+    let c;
+    if(five!=2.75){
+      if(five!=2.50){
+        if(five!=2.25){
+          if(five!=2.00){
+            if(five!=1.75){
+              if(five!=1.50){
+                if(five!=1.25){
+                  if(five!=1.00){
+                    if(five==0) c = color[0+(secondChar*20)];
+                    else if(five>2.8) c = color[parseInt(five)+6+(secondChar*20)];
+                  }else c = color[1+(secondChar*20)];
+                }else c = color[2+(secondChar*20)];
+              }else c = color[3+(secondChar*20)];
+            }else c = color[4+(secondChar*20)];
+          }else c = color[5+(secondChar*20)];
+        }else c = color[6+(secondChar*20)];
+      }else c = color[7+(secondChar*20)];
+    }else c = color[8+(secondChar*20)];
     return c;
   }
   function convertPercTo5Pt(percent){
