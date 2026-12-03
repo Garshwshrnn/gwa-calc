@@ -46,7 +46,7 @@
       color: gray;
     }
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 
@@ -315,13 +315,13 @@
       left: 0vw;
     }
     #yearAlert {
-      width: 85vw;
-      max-width: 500px;
-      max-height: 75vh;
+      width: 88vw;
+      max-width: 520px;
+      max-height: 78vh;
       overflow-y: auto;
       position: fixed;
       z-index: 11;
-      top: 12vh;
+      top: 11vh;
       left: 50%;
       transform: translateX(-50%);
       background: white;
@@ -342,24 +342,66 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .year-item-row {
+    #yearAlert button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .year-item-card {
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #faf5f5;
+      border: 1px solid #e2d1d1;
+      border-radius: 10px;
+      text-align: left;
+    }
+    .year-item-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px;
-      margin-bottom: 6px;
-      background: #faf5f5;
-      border: 1px solid #e2d1d1;
-      border-radius: 8px;
-      text-align: left;
+      gap: 8px;
     }
     .year-item-info {
       font-size: 14px;
       color: #333;
+      line-height: 1.35;
+    }
+    .year-item-info .cumulative-sub {
+      display: block;
+      font-size: 12px;
+      color: #6b2424;
+      font-weight: 600;
+    }
+    .year-item-actions {
+      display: flex;
+      flex-shrink: 0;
     }
     .year-item-actions button {
-      padding: 4px 8px !important;
+      padding: 5px 9px !important;
       margin: 0 2px !important;
+      font-size: 12px;
+    }
+    .year-edit-panel {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #d5bcbc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .year-edit-panel input[type="text"] {
+      flex: 1 1 130px;
+      padding: 6px 8px;
+      border: 1px solid #bfa3a3;
+      border-radius: 6px;
+      font-family: "Quicksand", sans-serif;
+      font-size: 13px;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .year-edit-panel button {
+      padding: 5px 8px !important;
+      margin: 0 !important;
       font-size: 12px;
     }
     #exportImportTextarea {
@@ -938,6 +980,7 @@
       const panel = document.getElementById('exportImportPanel');
 
       if (panel) panel.style.display = "none";
+      window.editingYearIndex = -1;
 
       if (alertContainerEl && contentEl) {
         contentEl.innerHTML = "";
@@ -950,6 +993,7 @@
 
     function closeYearAlert() {
       const alertContainerEl = document.getElementById('yearAlertContainer');
+      window.editingYearIndex = -1;
       if (alertContainerEl) alertContainerEl.style.display = "none";
     }
 
@@ -970,7 +1014,6 @@
     function saveTableContents() {
       if (!selectedSubj) return;
       try {
-        // Commit any active textarea edits before saving
         const activeTextarea = tableElement.querySelector("textarea");
         if (activeTextarea) activeTextarea.blur();
 
@@ -1010,6 +1053,7 @@
     const INDEX_KEY = "jwa_calculator_current_index";
     let years = [];
     let currentYearIndex = 0;
+    window.editingYearIndex = -1;
     let saving = false;
 
     function safeParse(value, fallback) {
@@ -1121,6 +1165,21 @@
       closeYearAlert();
     }
 
+    function moveYear(fromIndex, toIndex, container, overallDisplayEl) {
+      if (toIndex < 0 || toIndex >= years.length) return;
+
+      const activeYearObj = years[currentYearIndex];
+      const [movedYear] = years.splice(fromIndex, 1);
+      years.splice(toIndex, 0, movedYear);
+
+      currentYearIndex = years.indexOf(activeYearObj);
+      window.editingYearIndex = toIndex;
+
+      saveCurrentYearState();
+      renderYearSelector();
+      window.renderYearManagerList(container, overallDisplayEl);
+    }
+
     function openExportImport() {
       saveCurrentYearState();
       const panel = document.getElementById('exportImportPanel');
@@ -1157,8 +1216,8 @@
       saveCurrentYearState();
       container.innerHTML = "";
 
-      let totalCumulativeUnits = 0;
-      let weightedSumGrades = 0;
+      let runningCumulativeUnits = 0;
+      let runningWeightedSum = 0;
 
       years.forEach((y, idx) => {
         let yearUnits = 0;
@@ -1170,46 +1229,55 @@
             let g = Number(s.grade) || 0;
             yearUnits += u;
             yearWeightedSum += g * u;
-            totalCumulativeUnits += u;
-            weightedSumGrades += g * u;
+            runningCumulativeUnits += u;
+            runningWeightedSum += g * u;
           });
         }
 
-        let yearGwa = yearUnits > 0 ? (yearWeightedSum / yearUnits).toFixed(3) : "0.000";
+        const yearGwa = yearUnits > 0 ? (yearWeightedSum / yearUnits).toFixed(3) : "0.000";
+        const gwaUpToHere = runningCumulativeUnits > 0
+          ? (runningWeightedSum / runningCumulativeUnits).toFixed(3)
+          : "0.000";
 
-        const row = document.createElement("div");
-        row.className = "year-item-row";
+        const card = document.createElement("div");
+        card.className = "year-item-card";
+
+        const topRow = document.createElement("div");
+        topRow.className = "year-item-top";
 
         const info = document.createElement("div");
         info.className = "year-item-info";
-        info.innerHTML = `<strong>${y.name}</strong><br><small>GWA: ${yearGwa} (${yearUnits} units)</small>`;
+        info.innerHTML = `
+          <strong>${y.name}</strong> &middot; <span>${yearGwa} ${yearUnits}u</span>
+          <span class="cumulative-sub">${gwaUpToHere} ${runningCumulativeUnits}u</span>
+        `;
 
         const actions = document.createElement("div");
         actions.className = "year-item-actions";
 
-        const renameBtn = document.createElement("button");
-        renameBtn.innerText = "Rename";
-        renameBtn.onclick = () => {
-          const newName = prompt("Enter new name for " + y.name + ":", y.name);
-          if (newName && newName.trim() !== "") {
-            y.name = newName.trim();
-            saveCurrentYearState();
-            renderYearSelector();
-            window.renderYearManagerList(container, overallDisplayEl);
-          }
+        const editBtn = document.createElement("button");
+        editBtn.innerText = window.editingYearIndex === idx ? "Done" : "Edit";
+        editBtn.onclick = (e) => {
+          e.stopPropagation();
+          window.editingYearIndex = window.editingYearIndex === idx ? -1 : idx;
+          window.renderYearManagerList(container, overallDisplayEl);
         };
-        actions.appendChild(renameBtn);
+        actions.appendChild(editBtn);
 
         if (years.length > 1) {
           const delBtn = document.createElement("button");
           delBtn.innerText = "Delete";
           delBtn.style.color = "#b00020";
-          delBtn.onclick = () => {
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
             if (confirm(`Are you sure you want to delete "${y.name}"?`)) {
               years.splice(idx, 1);
               if (currentYearIndex >= years.length) {
                 currentYearIndex = years.length - 1;
               }
+              if (window.editingYearIndex === idx) window.editingYearIndex = -1;
+              else if (window.editingYearIndex > idx) window.editingYearIndex--;
+
               loadYearData(currentYearIndex);
               renderYearSelector();
               saveCurrentYearState();
@@ -1219,17 +1287,71 @@
           actions.appendChild(delBtn);
         }
 
-        row.appendChild(info);
-        row.appendChild(actions);
-        container.appendChild(row);
+        topRow.appendChild(info);
+        topRow.appendChild(actions);
+        card.appendChild(topRow);
+
+        // Expandable Edit Panel (Rename + Move Up/Down)
+        if (window.editingYearIndex === idx) {
+          const editPanel = document.createElement("div");
+          editPanel.className = "year-edit-panel";
+          editPanel.onclick = (e) => e.stopPropagation();
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.value = y.name;
+          nameInput.placeholder = "Year name";
+
+          const saveNameBtn = document.createElement("button");
+          saveNameBtn.innerText = "Save";
+          saveNameBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (nameInput.value.trim() !== "") {
+              y.name = nameInput.value.trim();
+              saveCurrentYearState();
+              renderYearSelector();
+              window.renderYearManagerList(container, overallDisplayEl);
+            }
+          };
+
+          nameInput.onkeydown = (e) => {
+            if (e.key === "Enter") saveNameBtn.click();
+          };
+
+          const upBtn = document.createElement("button");
+          upBtn.innerText = "↑";
+          upBtn.title = "Move Up";
+          upBtn.disabled = idx === 0;
+          upBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveYear(idx, idx - 1, container, overallDisplayEl);
+          };
+
+          const downBtn = document.createElement("button");
+          downBtn.innerText = "↓";
+          downBtn.title = "Move Down";
+          downBtn.disabled = idx === years.length - 1;
+          downBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveYear(idx, idx + 1, container, overallDisplayEl);
+          };
+
+          editPanel.appendChild(nameInput);
+          editPanel.appendChild(saveNameBtn);
+          editPanel.appendChild(upBtn);
+          editPanel.appendChild(downBtn);
+          card.appendChild(editPanel);
+        }
+
+        container.appendChild(card);
       });
 
-      const overallGwa = totalCumulativeUnits > 0
-        ? (weightedSumGrades / totalCumulativeUnits).toFixed(3)
+      const overallGwa = runningCumulativeUnits > 0
+        ? (runningWeightedSum / runningCumulativeUnits).toFixed(3)
         : "0.000";
 
       if (overallDisplayEl) {
-        overallDisplayEl.innerText = `Cumulative Overall GWA: ${overallGwa} (${totalCumulativeUnits} total units)`;
+        overallDisplayEl.innerText = `Overall GWA: ${overallGwa} ${runningCumulativeUnits}u`;
       }
     };
 
